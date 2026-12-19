@@ -35,3 +35,66 @@ def test_real_ui_renders_test_state_without_publishing(tmp_path, fake):
     assert len(app.tabs) == 6
     assert any(button.label == "Approve and publish" for button in app.button)
     assert not list(tmp_path.rglob("article.md"))
+
+
+def test_approval_button_publishes_only_after_user_action(tmp_path, fake):
+    from content_studio.config import Settings
+    from content_studio.runtime import Studio
+
+    settings = Settings(
+        _env_file=None,
+        artifact_dir=tmp_path / "out",
+        checkpoint_path=tmp_path / "ui.sqlite",
+        langsmith_tracing=False,
+    )
+    studio = Studio(settings, fake)
+    initial = PipelineState(topic="AI development", target_word_count=300)
+    state, paused = studio.run(initial.run_id, initial=initial)
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
+    app.session_state["studio"] = studio
+    app.session_state["result"] = state
+    app.session_state["paused"] = paused
+    app.session_state["thread_id"] = initial.run_id
+    app.run(timeout=30)
+    assert not list(tmp_path.rglob("article.md"))
+    next(button for button in app.button if button.label == "Approve and publish").click()
+    app.run(timeout=30)
+    assert not app.exception
+    assert app.session_state["result"].execution_status == "published"
+    assert list(tmp_path.rglob("article.md"))
+    studio.close()
+
+
+def test_ui_change_feedback_resumes_writer_then_rejection(tmp_path, fake):
+    from content_studio.config import Settings
+    from content_studio.runtime import Studio
+
+    settings = Settings(
+        _env_file=None,
+        artifact_dir=tmp_path / "out",
+        checkpoint_path=tmp_path / "ui.sqlite",
+        langsmith_tracing=False,
+    )
+    studio = Studio(settings, fake)
+    initial = PipelineState(topic="AI development", target_word_count=300)
+    state, paused = studio.run(initial.run_id, initial=initial)
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"))
+    app.session_state["studio"] = studio
+    app.session_state["result"] = state
+    app.session_state["paused"] = paused
+    app.session_state["thread_id"] = initial.run_id
+    app.run(timeout=30)
+    next(area for area in app.text_area if area.label == "Requested changes").input(
+        "Simplify the text"
+    )
+    next(button for button in app.button if button.label == "Request changes").click()
+    app.run(timeout=30)
+    assert not app.exception
+    assert app.session_state["result"].revision_count == 1
+    assert app.session_state["paused"]
+    next(button for button in app.button if button.label == "Reject article").click()
+    app.run(timeout=30)
+    assert not app.exception
+    assert app.session_state["result"].execution_status == "rejected"
+    assert not list(tmp_path.rglob("article.md"))
+    studio.close()

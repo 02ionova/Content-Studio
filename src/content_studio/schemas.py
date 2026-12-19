@@ -23,7 +23,7 @@ class Source(BaseModel):
 
 
 class ResearchCorpus(BaseModel):
-    sources: list[Source] = Field(min_length=2)
+    sources: list[Source] = Field(min_length=2, max_length=12)
     notes: str
 
     @model_validator(mode="after")
@@ -45,7 +45,7 @@ class OutlineSection(BaseModel):
 
 class Outline(BaseModel):
     title: str
-    sections: list[OutlineSection] = Field(min_length=1)
+    sections: list[OutlineSection] = Field(min_length=1, max_length=12)
 
 
 class ArticleSection(BaseModel):
@@ -59,7 +59,7 @@ class ArticleTitle(BaseModel):
 
 class Article(BaseModel):
     title: str = Field(min_length=1)
-    sections: list[ArticleSection] = Field(min_length=1)
+    sections: list[ArticleSection] = Field(min_length=1, max_length=16)
 
     def markdown(self) -> str:
         return f"# {self.title}\n\n" + "\n\n".join(

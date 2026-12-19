@@ -25,13 +25,23 @@ def prompt(role: str) -> str:
     return files("content_studio").joinpath(f"prompts/{role}.txt").read_text(encoding="utf-8")
 
 
-def grounded_corpus(corpus: ResearchCorpus, text: str, allowed: set[str], limit: int):
+def grounded_corpus(
+    corpus: ResearchCorpus,
+    text: str,
+    allowed: set[str],
+    limit: int,
+    passages: dict[str, list[str]] | None = None,
+):
     """Reject hallucinated URLs and evidence not present in the search synthesis."""
     if len(corpus.sources) > limit:
         raise ValueError("Research exceeded the configured source limit")
     for source in corpus.sources:
         if str(source.url) not in allowed:
             raise ValueError("Research returned a URL absent from web-search citations")
+        if passages is not None and not any(
+            source.evidence in passage for passage in passages.get(str(source.url), [])
+        ):
+            raise ValueError("Evidence must come from a passage citing its corresponding source")
         if source.evidence not in text:
             raise ValueError("Evidence must be an exact excerpt of the cited research synthesis")
     return corpus.model_copy(update={"notes": text})
@@ -84,6 +94,7 @@ class OpenAIBackend:
             raise ValueError("Research response was incomplete")
         data = response.model_dump()
         catalog = {}
+        passages = {}
         searched = False
         for item in data.get("output", []):
             if item.get("type") == "web_search_call":
@@ -93,7 +104,18 @@ class OpenAIBackend:
             for content in item.get("content", []):
                 for annotation in content.get("annotations", []):
                     if annotation.get("type") == "url_citation":
-                        catalog[annotation["url"]] = annotation.get("title", annotation["url"])
+                        url = annotation["url"]
+                        catalog[url] = annotation.get("title", url)
+                        text = content.get("text", "")
+                        start = annotation.get("start_index", 0)
+                        end = annotation.get("end_index", start)
+                        # Keep the paragraph associated with this specific provider citation.
+                        left = text.rfind("\n\n", 0, start)
+                        right = text.find("\n\n", end)
+                        passage = text[
+                            left + 2 if left >= 0 else 0 : right if right >= 0 else len(text)
+                        ]
+                        passages.setdefault(url, []).append(passage)
         if not searched or len(catalog) < 2:
             raise ValueError("Insufficient web-search evidence: need at least two cited sources")
         # Extraction is a separate structured call: search/tool output remains untrusted data.
@@ -105,6 +127,7 @@ class OpenAIBackend:
                 "Use IDs S1, S2, etc. Set unknown publication dates to null.",
                 "maximum_sources": self.settings.max_sources,
                 "catalog": catalog,
+                "cited_passages": passages,
                 "synthesis": response.output_text,
             },
             ResearchCorpus,
@@ -113,4 +136,20 @@ class OpenAIBackend:
         from pydantic import HttpUrl
 
         allowed = {str(HttpUrl(url)) for url in catalog}
-        return grounded_corpus(corpus, response.output_text, allowed, self.settings.max_sources)
+        grounded = grounded_corpus(
+            corpus,
+            response.output_text,
+            allowed,
+            self.settings.max_sources,
+            {str(HttpUrl(url)): snippets for url, snippets in passages.items()},
+        )
+
+        titles = {str(HttpUrl(url)): title for url, title in catalog.items()}
+        return grounded.model_copy(
+            update={
+                "sources": [
+                    source.model_copy(update={"title": titles[str(source.url)]})
+                    for source in grounded.sources
+                ]
+            }
+        )

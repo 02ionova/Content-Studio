@@ -79,7 +79,14 @@ class Studio:
         if self.settings.langsmith_tracing and self.settings.langsmith_api_key:
             url = trace_url(invocation_id)
             if url:
-                self.graph.update_state(config, {"trace_url": url, "trace_id": invocation_id})
+                self.graph.update_state(
+                    config,
+                    {
+                        "trace_url": url,
+                        "trace_id": invocation_id,
+                        "trace_links": [*state.trace_links, url],
+                    },
+                )
                 state, paused = self.snapshot(thread_id)
                 if state.artifact_path:
                     from pathlib import Path

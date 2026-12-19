@@ -110,9 +110,11 @@ with st.sidebar:
     st.subheader("Article brief")
     with st.form("brief"):
         topic = st.text_area(
-            "Topic *", placeholder="How AI agents are transforming software development"
+            "Topic *",
+            max_chars=1000,
+            placeholder="How AI agents are transforming software development",
         )
-        audience = st.text_input("Target audience", value="Software developers")
+        audience = st.text_input("Target audience", value="Software developers", max_chars=300)
         tone = st.selectbox(
             "Tone", ["Clear and professional", "Conversational", "Academic", "Practical"]
         )
@@ -298,7 +300,7 @@ if paused:
         "and SEO metadata before publishing."
     )
     feedback = st.text_area(
-        "Requested changes", placeholder="Describe what the writer should revise"
+        "Requested changes", max_chars=5000, placeholder="Describe what the writer should revise"
     )
     approve_col, change_col, reject_col = st.columns(3)
     if approve_col.button("Approve and publish", type="primary", width="stretch"):

@@ -11,7 +11,7 @@ def test_state_defaults_and_bounds():
     assert state.approval_status == "pending"
     assert state.verification_status == "unverified"
     assert state.revision_count == 0
-    for kwargs in [{"topic": ""}, {"target_word_count": 5}, {"max_revisions": 9}]:
+    for kwargs in [{"topic": ""}, {"topic": "   "}, {"target_word_count": 5}, {"max_revisions": 9}]:
         with pytest.raises(ValidationError):
             PipelineState(**({"topic": "AI development"} | kwargs))
 

@@ -50,3 +50,17 @@ def test_citation_validation():
 def test_all_prompts_exist():
     for role in ["researcher", "outliner", "writer", "fact_checker", "editor", "seo"]:
         assert "untrusted" in prompt(role).lower()
+
+
+def test_evidence_must_match_its_own_cited_passage():
+    research = corpus()
+    urls = {str(s.url) for s in research.sources}
+    passages = {str(s.url): [s.evidence] for s in research.sources}
+    text = "Primary evidence. Secondary evidence."
+    assert grounded_corpus(research, text, urls, 6, passages)
+    swapped = {
+        str(research.sources[0].url): ["Secondary evidence."],
+        str(research.sources[1].url): ["Primary evidence."],
+    }
+    with pytest.raises(ValueError, match="corresponding source"):
+        grounded_corpus(research, text, urls, 6, swapped)

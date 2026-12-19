@@ -143,3 +143,20 @@ def test_sqlite_checkpoint_survives_reconstruction(tmp_path):
         graph, _, _ = setup_graph(tmp_path, saver=saver)
         result = graph.invoke(Command(resume={"action": "approve"}), config)
     assert result["execution_status"] == "published"
+
+
+def test_supported_review_cannot_bypass_forged_citations(tmp_path):
+    class ForgedCitationBackend(FakeBackend):
+        def structured(self, role, payload, schema):
+            value = super().structured(role, payload, schema)
+            if role == "writer" and hasattr(value, "markdown"):
+                value.markdown = value.markdown.replace(
+                    "https://example.com/a", "https://forged.test/"
+                )
+            return value
+
+    graph, config, initial = setup_graph(tmp_path, ForgedCitationBackend(), revisions=0)
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["execution_status"] == "unverified"
+    assert "fact_checker: Revision required" in result["events"]
+    assert not list(tmp_path.rglob("article.md"))

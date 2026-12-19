@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from content_studio.schemas import Article, FactReport, Outline, ResearchCorpus, SEOMetadata
 
@@ -17,7 +17,7 @@ class Revision(BaseModel):
 
 class PipelineState(BaseModel):
     run_id: str = Field(default_factory=lambda: str(uuid4()), pattern=r"^[0-9a-f-]{36}$")
-    topic: str = Field(min_length=3, max_length=1000)
+    topic: str = Field(min_length=1, max_length=1000)
     target_audience: str = Field(default="Software developers", min_length=1, max_length=300)
     tone: str = Field(default="Clear and professional", min_length=1, max_length=200)
     target_word_count: int = Field(default=1000, ge=300, le=3000)
@@ -42,4 +42,10 @@ class PipelineState(BaseModel):
     errors: list[str] = Field(default_factory=list)
     trace_id: str | None = None
     trace_url: str | None = None
+    trace_links: list[str] = Field(default_factory=list)
     artifact_path: str | None = None
+
+    @field_validator("topic", "target_audience", "tone", mode="before")
+    @classmethod
+    def strip_brief(cls, value):
+        return value.strip() if isinstance(value, str) else value

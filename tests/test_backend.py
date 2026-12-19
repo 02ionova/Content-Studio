@@ -52,3 +52,58 @@ def test_search_requires_real_citations():
     assert kwargs["tools"][0]["type"] == "web_search"
     assert kwargs["tool_choice"] == "required"
     assert "web_search_call.action.sources" in kwargs["include"]
+
+
+def test_real_shaped_web_response_extracts_only_cited_evidence():
+    from content_studio.schemas import ResearchCorpus, Source
+
+    backend = backend_without_network()
+    text = "Agents assist developers.\n\nDevelopers review agent outputs."
+    sources = [
+        Source(
+            id="S1",
+            title="Test source",
+            url="https://example.com/a",
+            evidence="Agents assist developers.",
+        ),
+        Source(
+            id="S2",
+            title="Second source",
+            url="https://example.org/b",
+            evidence="Developers review agent outputs.",
+        ),
+    ]
+    annotations = [
+        {
+            "type": "url_citation",
+            "url": str(source.url),
+            "title": source.title,
+            "start_index": text.index(source.evidence),
+            "end_index": text.index(source.evidence) + len(source.evidence),
+        }
+        for source in sources
+    ]
+    backend.client.responses.create.return_value = SimpleNamespace(
+        status="completed",
+        output_text=text,
+        model_dump=lambda: {
+            "output": [
+                {"type": "web_search_call"},
+                {
+                    "type": "message",
+                    "content": [
+                        {
+                            "type": "output_text",
+                            "text": text,
+                            "annotations": annotations,
+                        }
+                    ],
+                },
+            ]
+        },
+    )
+    backend.structured = Mock(return_value=ResearchCorpus(sources=sources, notes="test"))
+    result = backend.research("AI development", "developers")
+    assert result.notes == text
+    assert len(result.sources) == 2
+    assert backend.structured.call_args.args[1]["cited_passages"]

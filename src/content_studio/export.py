@@ -46,6 +46,7 @@ def save_artifacts(state: PipelineState, directory: Path, *, approved: bool = Fa
             "approval_status": state.approval_status,
             "trace_id": state.trace_id,
             "trace_url": state.trace_url,
+            "trace_links": state.trace_links,
             "events": state.events,
             "errors": state.errors,
         },
