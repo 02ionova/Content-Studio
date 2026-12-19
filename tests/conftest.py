@@ -17,7 +17,9 @@ from content_studio.schemas import (
 
 
 @pytest.fixture(autouse=True)
-def disable_external_tracing(monkeypatch):
+def disable_external_tracing(monkeypatch, request):
+    if request.node.get_closest_marker("live"):
+        return
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
 
 

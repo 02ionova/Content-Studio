@@ -9,8 +9,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
     openai_api_key: SecretStr | None = None
-    openai_model: str = "gpt-4.1-mini"
-    openai_research_model: str = "gpt-4.1-mini"
+    openai_model: str = "gpt-5.4-mini"
+    openai_research_model: str = "gpt-5.4-mini"
     openai_outliner_model: str | None = None
     openai_writer_model: str | None = None
     openai_fact_checker_model: str | None = None
