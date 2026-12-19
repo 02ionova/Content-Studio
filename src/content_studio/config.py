@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     openai_seo_model: str | None = None
     langsmith_api_key: SecretStr | None = None
     langsmith_tracing: bool = True
+    langsmith_endpoint: str | None = None
+    langsmith_workspace_id: str | None = None
     langsmith_project: str = "ai-content-studio"
     max_revisions: int = Field(default=3, ge=0, le=8)
     max_sources: int = Field(default=6, ge=2, le=12)

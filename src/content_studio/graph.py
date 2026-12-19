@@ -34,12 +34,14 @@ def build_graph(backend: Backend, settings: Settings, checkpointer):
     graph = StateGraph(PipelineState)
 
     def guarded(name, function):
+        operation = traceable(name=f"{name} agent operation")(function)
+
         @traceable(name=name)
         def execute(state: PipelineState):
             display = "fact_checker" if name == "final_validation" else name
             get_stream_writer()({"stage": name, "status": "Running"})
             try:
-                update = json_update(function(state, backend))
+                update = json_update(operation(state, backend))
                 failed_review = update.get("verification_status") == "unverified" and name in {
                     "fact_checker",
                     "final_validation",
