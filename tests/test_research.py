@@ -1,5 +1,5 @@
 import pytest
-from pydantic import ValidationError
+from pydantic import HttpUrl, ValidationError
 
 from content_studio.backend import grounded_corpus, prompt
 from content_studio.schemas import ResearchCorpus, Source
@@ -64,3 +64,9 @@ def test_evidence_must_match_its_own_cited_passage():
     }
     with pytest.raises(ValueError, match="corresponding source"):
         grounded_corpus(research, text, urls, 6, swapped)
+
+
+def test_citation_urls_can_contain_balanced_parentheses():
+    research = corpus()
+    research.sources[0].url = HttpUrl("https://example.com/Agent_(software)")
+    assert not citation_errors("Fact [S1](https://example.com/Agent_(software)).", research)

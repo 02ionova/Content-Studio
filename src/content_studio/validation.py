@@ -4,8 +4,10 @@ import re
 
 from content_studio.schemas import FactReport, ResearchCorpus
 
-CITATION = re.compile(r"\[(S[1-9][0-9]*)\]\((https?://[^\s)]+)\)")
-LINK = re.compile(r"\[[^\]]+\]\(([^\s)]+)\)")
+# Markdown permits balanced parentheses inside a URL, common in reference/wiki links.
+URL_BODY = r"(?:[^\s()]|\([^()\s]*\))+"
+CITATION = re.compile(r"\[(S[1-9][0-9]*)\]\((https?://" + URL_BODY + r")\)")
+LINK = re.compile(r"\[[^\]]+\]\((" + URL_BODY + r")\)")
 
 
 def citation_errors(markdown: str, research: ResearchCorpus) -> list[str]:

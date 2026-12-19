@@ -47,3 +47,53 @@ def test_missing_credentials(monkeypatch):
         _env_file=None, openai_api_key=None, langsmith_api_key=None, langsmith_tracing=True
     )
     assert len(settings.problems()) == 2
+
+
+def test_sdk_structured_schemas_use_supported_formats():
+    # Exercise the installed SDK's actual strict-schema conversion without an HTTP request.
+    from openai.lib._pydantic import to_strict_json_schema
+
+    from content_studio.schemas import (
+        Article,
+        ArticleSection,
+        ArticleTitle,
+        FactReport,
+        Outline,
+        ResearchCorpus,
+    )
+
+    supported_formats = {
+        "date-time",
+        "time",
+        "date",
+        "duration",
+        "email",
+        "hostname",
+        "ipv4",
+        "ipv6",
+        "uuid",
+    }
+
+    def inspect(node):
+        if isinstance(node, dict):
+            if "format" in node:
+                assert node["format"] in supported_formats
+            if node.get("type") == "object":
+                assert node.get("additionalProperties") is False
+                assert set(node["required"]) == set(node["properties"])
+            for value in node.values():
+                inspect(value)
+        elif isinstance(node, list):
+            for item in node:
+                inspect(item)
+
+    for schema in [
+        Article,
+        ArticleSection,
+        ArticleTitle,
+        FactReport,
+        Outline,
+        ResearchCorpus,
+        SEOMetadata,
+    ]:
+        inspect(to_strict_json_schema(schema))

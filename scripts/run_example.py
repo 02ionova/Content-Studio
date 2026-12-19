@@ -56,6 +56,7 @@ def main():
                     "run_id": state.run_id,
                     "trace_id": state.trace_id,
                     "trace_url": state.trace_url,
+                    "trace_links": state.trace_links,
                     "status": state.execution_status,
                     "awaiting_human_approval": paused,
                     "revision_count": state.revision_count,

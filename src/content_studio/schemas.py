@@ -1,15 +1,28 @@
 """Validated contracts for evidence, articles, reviews, and approval."""
 
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field, HttpUrl, field_validator, model_validator
+from pydantic import BaseModel, Field, HttpUrl, WithJsonSchema, field_validator, model_validator
+
+# Keep full local HttpUrl validation while avoiding the unsupported JSON Schema uri format.
+SourceURL = Annotated[
+    HttpUrl,
+    WithJsonSchema(
+        {
+            "type": "string",
+            "pattern": r"^https?://",
+            "minLength": 1,
+            "maxLength": 2083,
+        }
+    ),
+]
 
 
 class Source(BaseModel):
     id: str = Field(pattern=r"^S[1-9][0-9]*$")
     title: str = Field(min_length=1)
-    url: HttpUrl
+    url: SourceURL
     evidence: str = Field(min_length=10)
     published_at: str | None = None
 
