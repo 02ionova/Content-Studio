@@ -9,6 +9,7 @@ from langgraph.types import Command
 
 from content_studio.backend import Backend, OpenAIBackend
 from content_studio.config import Settings
+from content_studio.export import save_artifacts
 from content_studio.graph import build_graph
 from content_studio.schemas import ApprovalDecision
 from content_studio.state import PipelineState
@@ -80,4 +81,12 @@ class Studio:
             if url:
                 self.graph.update_state(config, {"trace_url": url, "trace_id": invocation_id})
                 state, paused = self.snapshot(thread_id)
+                if state.artifact_path:
+                    from pathlib import Path
+
+                    save_artifacts(
+                        state,
+                        Path(state.artifact_path),
+                        approved=state.execution_status == "published",
+                    )
         return state, paused

@@ -126,6 +126,15 @@ def build_graph(backend: Backend, settings: Settings, checkpointer):
             else state.verification_status,
         }
 
+    def prepare_approval(state: PipelineState):
+        return {
+            "execution_status": "awaiting_approval",
+            "current_stage": "human_approval",
+            "events": [*state.events, "human_approval: Waiting"],
+        }
+
+    graph.add_node("prepare_approval", prepare_approval)
+    graph.add_edge("prepare_approval", "human_approval")
     graph.add_node("human_approval", approval)
 
     @traceable(name="Publish approved Markdown")
@@ -197,7 +206,7 @@ def build_graph(backend: Backend, settings: Settings, checkpointer):
     for node, next_stage in [
         ("fact_checker", "editor"),
         ("final_validation", "seo"),
-        ("seo", "human_approval"),
+        ("seo", "prepare_approval"),
     ]:
         graph.add_conditional_edges(
             node,

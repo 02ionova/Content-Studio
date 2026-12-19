@@ -3,6 +3,7 @@
 import os
 
 from langsmith import Client
+from langsmith.run_trees import get_cached_client
 
 from content_studio.config import Settings
 
@@ -20,8 +21,8 @@ def configure_tracing(settings: Settings) -> None:
 def trace_url(run_id: str) -> str | None:
     """Return a real authenticated trace URL, never invent a successful upload."""
     try:
+        get_cached_client().flush()
         client = Client(timeout_ms=5000)
-        client.flush()
         return client.read_run(run_id).url
     except Exception:
         return None
