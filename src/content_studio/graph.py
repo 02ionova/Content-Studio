@@ -6,7 +6,7 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from langsmith import traceable
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from content_studio.agents import editor, fact_checker, outliner, researcher, seo, writer
 from content_studio.backend import Backend
@@ -14,6 +14,18 @@ from content_studio.config import Settings
 from content_studio.export import render_markdown, save_artifacts
 from content_studio.schemas import ApprovalDecision
 from content_studio.state import PipelineState
+
+
+def json_update(value):
+    """Keep checkpoints portable; nested models are revalidated on node entry."""
+    if isinstance(value, BaseModel):
+        return value.model_dump(mode="json")
+    if isinstance(value, dict):
+        return {key: json_update(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_update(item) for item in value]
+    return value
+
 
 AGENTS = ["researcher", "outliner", "writer", "fact_checker", "editor", "seo"]
 
@@ -27,7 +39,7 @@ def build_graph(backend: Backend, settings: Settings, checkpointer):
             display = "fact_checker" if name == "final_validation" else name
             get_stream_writer()({"stage": name, "status": "Running"})
             try:
-                update = function(state, backend)
+                update = json_update(function(state, backend))
                 failed_review = update.get("verification_status") == "unverified" and name in {
                     "fact_checker",
                     "final_validation",

@@ -43,5 +43,7 @@ def test_seo_validation():
 def test_missing_credentials(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("LANGSMITH_API_KEY", raising=False)
-    settings = Settings(_env_file=None, openai_api_key=None, langsmith_api_key=None)
+    settings = Settings(
+        _env_file=None, openai_api_key=None, langsmith_api_key=None, langsmith_tracing=True
+    )
     assert len(settings.problems()) == 2
