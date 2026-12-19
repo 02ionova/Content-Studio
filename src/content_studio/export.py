@@ -15,6 +15,8 @@ def render_markdown(state: PipelineState, *, approved: bool = False) -> str:
     if not article:
         return f"# {state.topic}\n\nUNPUBLISHED: No article was generated.\n"
     label = "APPROVED" if approved else f"UNPUBLISHED — {state.verification_status.upper()}"
+    if not approved and state.approval_status == "rejected":
+        label = "REJECTED — " + label
     refs = "\n".join(f"- [{s.id}] [{s.title}]({s.url})" for s in state.research.sources)
     return f"> {label}\n\n{article.markdown()}\n\n## References\n\n{refs}\n"
 
