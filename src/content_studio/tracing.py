@@ -1,0 +1,24 @@
+"""LangSmith setup; credentials never become graph inputs or checkpoint fields."""
+
+import os
+
+from langsmith import Client
+
+from content_studio.config import Settings
+
+
+def configure_tracing(settings: Settings) -> None:
+    os.environ["LANGSMITH_TRACING"] = str(settings.langsmith_tracing).lower()
+    os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project
+    if settings.langsmith_api_key:
+        os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key.get_secret_value()
+
+
+def trace_url(run_id: str) -> str | None:
+    """Return a real authenticated trace URL, never invent a successful upload."""
+    try:
+        client = Client()
+        client.flush()
+        return client.read_run(run_id).url
+    except Exception:
+        return None

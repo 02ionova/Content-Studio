@@ -53,6 +53,10 @@ class ArticleSection(BaseModel):
     markdown: str = Field(min_length=1)
 
 
+class ArticleTitle(BaseModel):
+    title: str = Field(min_length=1)
+
+
 class Article(BaseModel):
     title: str = Field(min_length=1)
     sections: list[ArticleSection] = Field(min_length=1)

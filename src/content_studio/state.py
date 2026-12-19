@@ -16,7 +16,7 @@ class Revision(BaseModel):
 
 
 class PipelineState(BaseModel):
-    run_id: str = Field(default_factory=lambda: str(uuid4()))
+    run_id: str = Field(default_factory=lambda: str(uuid4()), pattern=r"^[0-9a-f-]{36}$")
     topic: str = Field(min_length=3, max_length=1000)
     target_audience: str = Field(default="Software developers", min_length=1, max_length=300)
     tone: str = Field(default="Clear and professional", min_length=1, max_length=200)
