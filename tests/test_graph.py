@@ -91,6 +91,33 @@ def test_editor_claims_rechecked(tmp_path):
     assert result["revision_count"] == 1
 
 
+def test_short_editor_output_retains_draft_and_still_rechecks_before_seo(tmp_path):
+    from content_studio.schemas import Article, ArticleSection
+
+    class ShortEditor(FakeBackend):
+        def structured(self, role, payload, schema):
+            value = super().structured(role, payload, schema)
+            if role == "editor":
+                return Article(
+                    title="Test", sections=[ArticleSection(heading="Test", markdown="Short.")]
+                )
+            return value
+
+    backend = ShortEditor()
+    graph, config, initial = setup_graph(tmp_path, backend, revisions=0)
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["__interrupt__"]
+    assert "final_validation: Completed" in result["events"]
+    assert "seo: Completed" in result["events"]
+    final_check = next(
+        payload
+        for role, payload in backend.calls
+        if role == "fact_checker" and payload["purpose"] == "Edited article"
+    )
+    assert "AI agents assist developers" in final_check["text"]
+    assert "Short." not in final_check["text"]
+
+
 def test_seo_claims_rechecked(tmp_path):
     graph, config, initial = setup_graph(tmp_path, FakeBackend(seo_failure=True), revisions=0)
     result = graph.invoke(initial.model_dump(), config)
@@ -239,3 +266,35 @@ def test_provider_citations_reach_approval_without_model_reextracting_evidence(t
     assert result["verification_status"] == "verified"
     assert result["research"]["sources"][0]["evidence"] == sources[0].evidence
     assert not result["errors"]
+
+
+def test_local_post_edit_correction_does_not_run_editor_again(tmp_path):
+    from content_studio.schemas import Article, ClaimReview, FactReport
+
+    class ReintroducingEditor(FakeBackend):
+        def structured(self, role, payload, schema):
+            value = super().structured(role, payload, schema)
+            if role == "editor" and schema is Article:
+                value.sections[0].markdown += " Agents always replace people."
+            if schema is FactReport and "Agents always replace people." in payload["text"]:
+                value.claims.append(
+                    ClaimReview(
+                        claim="Agents always replace people.",
+                        source_ids=[],
+                        classification="unsupported",
+                        explanation="No evidence",
+                        correction="Remove it",
+                    )
+                )
+            return value
+
+    backend = ReintroducingEditor()
+    graph, config, initial = setup_graph(tmp_path, backend, revisions=1)
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["__interrupt__"]
+    assert result["revision_count"] == 1
+    assert sum(role == "editor" for role, _ in backend.calls) == 1
+    assert "seo: Completed" in result["events"]
+    assert (
+        "Agents always replace people." not in result["edited_article"]["sections"][0]["markdown"]
+    )

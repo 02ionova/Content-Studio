@@ -6,16 +6,29 @@ from content_studio.validation import citation_errors, validate_report
 
 
 def review(state: PipelineState, backend: Backend, text: str, purpose: str) -> FactReport:
-    report = backend.structured(
-        "fact_checker",
-        {
-            "text": text,
-            "research": research_context(state),
-            "purpose": purpose,
-        },
-        FactReport,
+    payload = {"text": text, "research": research_context(state), "purpose": purpose}
+    report = validate_report(
+        backend.structured("fact_checker", payload, FactReport), text, state.research
     )
-    return validate_report(report, text, state.research)
+    if any("not an excerpt of the text" in error for error in report.validation_errors):
+        # A malformed review is a reviewer problem, not an instruction to rewrite
+        # the article. Retry once against the unchanged text, then fail normally.
+        report = validate_report(
+            backend.structured(
+                "fact_checker",
+                payload
+                | {
+                    "task": "The previous review included excerpts absent from text. "
+                    "Review the entire supplied text again. Copy only actual contiguous "
+                    "excerpts, never a summary or remembered sentence. Recheck all factual "
+                    "assertions against evidence; do not approve merely to fix formatting.",
+                },
+                FactReport,
+            ),
+            text,
+            state.research,
+        )
+    return report
 
 
 def run(state: PipelineState, backend: Backend, *, final: bool = False) -> dict:

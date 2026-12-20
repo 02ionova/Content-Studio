@@ -1,6 +1,6 @@
 import re
 
-from content_studio.agents.common import context, history, rejected_claims, word_budgets
+from content_studio.agents.common import body_words, context, history, rejected_claims, word_budgets
 from content_studio.backend import Backend
 from content_studio.schemas import Article, ArticleSection, ArticleTitle, SectionPatch
 from content_studio.state import PipelineState
@@ -66,6 +66,7 @@ def patch_section(
 
 def run(state: PipelineState, backend: Backend) -> dict:
     revision = state.draft is not None
+    preserve_edit = revision and state.edited_article is not None and can_patch_claims(state)
     if revision and state.revision_count >= state.max_revisions:
         raise ValueError("Revision budget exhausted")
     sections = []
@@ -107,6 +108,8 @@ def run(state: PipelineState, backend: Backend) -> dict:
             "human_feedback": state.human_feedback,
             "previous_corrections": rejected_claims(state),
             "already_written": [s.model_dump() for s in sections],
+            "minimum_section_words": round(section["target_words"] * 0.85),
+            "maximum_section_words": round(section["target_words"] * 1.15),
         }
         if revision and can_patch_claims(state):
             existing = state.draft.sections[index]
@@ -134,11 +137,30 @@ def run(state: PipelineState, backend: Backend) -> dict:
             )
             sections.append(patch_section(existing, patch, rejected))
         else:
-            sections.append(backend.structured("writer", payload, ArticleSection))
+            written = backend.structured("writer", payload, ArticleSection)
+            count = body_words(written.markdown)
+            if count < 0.8 * section["target_words"]:
+                # One bounded length repair per rewritten section. Do not retry
+                # factual patches or rewrite unaffected sections just to pad them.
+                written = backend.structured(
+                    "writer",
+                    payload
+                    | {
+                        "existing_section": written.model_dump(),
+                        "current_section_words": count,
+                        "task": "Expand this short section to its section.target_words budget. "
+                        "Keep the existing supported facts and citations. Add useful explanation "
+                        "or explicitly framed practical advice, not invented facts or repetition. "
+                        "Count only body words, excluding citation URLs and headings. "
+                        "Return the complete expanded ArticleSection.",
+                    },
+                    ArticleSection,
+                )
+            sections.append(written)
     article = Article(title=title, sections=sections)
     return {
         "draft": article,
-        "edited_article": None,
+        "edited_article": article if preserve_edit else None,
         "seo": None,
         "draft_history": history(state, article, "writer_revision" if revision else "writer"),
         "revision_count": state.revision_count + int(revision),

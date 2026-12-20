@@ -1,6 +1,13 @@
 """Shared serialization and revision helpers."""
 
+import re
+
 from content_studio.state import PipelineState, Revision
+from content_studio.validation import CITATION
+
+
+def body_words(markdown: str) -> int:
+    return len(re.findall(r"\b[\w'-]+\b", CITATION.sub("", markdown)))
 
 
 def context(state: PipelineState) -> dict:

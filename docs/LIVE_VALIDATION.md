@@ -4,6 +4,49 @@ The user authorized the existing `.env` credentials for real OpenAI/LangSmith te
 with a total $7 spending allowance. No credentials were printed or committed. No article
 was approved or published by QA. The results below distinguish generation from tracing.
 
+## Latest 1000-word validation
+
+Run `24a9ad06-588c-476d-890e-f9f758bfc40c` used the same marketing topic and
+Entrepreneurs audience as the failing UI run. It reached **awaiting_approval**, with
+**903 body words**, **two revisions**, populated SEO, verified article and SEO reviews,
+and a remotely confirmed full LangSmith trace without a trace warning. Nothing was
+approved or published automatically.
+
+Local evidence: `artifacts/live-validation/marketing-grounded-length-fixed/` contains
+`state.json`, `summary.json`, `unpublished.md`, `seo_metadata.json`, factual reports,
+and research sources. The summary contains the confirmed trace URL. These artifacts
+are ignored by Git and are not an approved example in the repository.
+
+Two earlier 1000-word probes, `marketing-length-fixed` and
+`marketing-length-review-fixed`, stopped unpublished. They exposed invented reviewer
+excerpts and factual embellishments after the initial length repair. They are retained
+as failed evidence; a successful subsequent run does not erase those outcomes.
+
+Changes exercised: explicit section word bounds, bounded expansion of a short section,
+editor length protection, earlier factual corrections in editor context, no repeated
+editor rewrite after local factual patches, a bounded retry for invented reviewer
+excerpts, and clearer distinctions between advice and empirical outcomes. Final factual
+and SEO reviews still run; neither unsupported facts nor invalid citations are waived.
+
+After these probes, the shared QA ledger has **227 attempted requests** since its
+creation, **$1.3345** estimated standard-price completed usage and **$3.3230** charged
+to the conservative ledger, including earlier failed-request reservations. The three
+new probes added about **$0.5338** of standard-price completed usage and **$1.0676**
+to the conservative ledger. The API ceiling remains $6, within the authorized $7.
+User-started UI requests are outside this ledger; these totals are not an account bill.
+
+The successful run was also copied, with its own checkpoint history only, into the ordinary local `artifacts/checkpoints.sqlite`. Existing runs were not overwritten. Restore the same Run ID in the ordinary app via **Saved runs**. Its approval remains pending. Browser restoration, populated SEO, approval controls, and mobile layout passed; screenshots are under the run's `browser/` subdirectory.
+
+To inspect the separate QA checkpoint database without paying for another generation:
+
+```bash
+CHECKPOINT_PATH=artifacts/live-validation/checkpoints.sqlite \
+python -m streamlit run app.py --server.port 8502
+```
+
+Open **Saved runs** and restore `24a9ad06-588c-476d-890e-f9f758bfc40c`.
+Inspect the article, source evidence, and SEO before approving or rejecting it.
+
 ## Subsequent AWS region fix
 
 The user supplied a screenshot identifying `aws.smith.langchain.com` as their account host.
@@ -12,7 +55,7 @@ The same key returned HTTP 200. A small connectivity trace was then uploaded and
 by remote lookup; see `artifacts/live-validation/aws-tracing.json`. No extra OpenAI generation
 was used for this check. Earlier full article runs were sent to the wrong region, so their
 remote traces are not claimed as recovered. A brief bounded retry now handles read-index delay.
-The latest offline suite is **91 passed, 1 live test deselected**; Ruff checks pass.
+The latest offline suite is **114 passed, 1 live test deselected**; Ruff checks pass.
 
 ## Observed results
 
@@ -30,9 +73,9 @@ The latest offline suite is **91 passed, 1 live test deselected**; Ruff checks p
 | Deterministic suite | 89 passed, 1 paid live test deselected | `python -m pytest -m 'not live' -q` |
 | Ruff lint and format | Passed | `python -m ruff check .`; `python -m ruff format --check .` |
 
-The general opt-in Pytest live test still requires a confirmed remote LangSmith URL.
-It is not claimed as passed while LangSmith denies access. Test backend fixtures are
-not used as live article or screenshot evidence.
+The general opt-in Pytest live test was not rerun here and is not claimed as passed.
+Targeted paid QA outcomes are reported separately. Test backend fixtures are not
+used as live article or screenshot evidence.
 
 ## Repairs exercised
 
@@ -67,9 +110,9 @@ Concurrent script instances are not supported; deleting the ledger resets its lo
 At reporting time: **152 attempted requests**, approximately **$0.8007** for
 completed OpenAI calls at published standard prices (cache discounts ignored), and
 **$2.2554** charged to the conservative ledger including failed-request reservations.
-These are local estimates, not an account billing statement; other user-started app calls
-are outside this QA ledger. LangSmith rejected ingestion with 403, so no successful paid
-trace upload is claimed.
+These were the totals before the subsequent 1000-word QA runs described below, not an account billing statement; other user-started app calls
+are outside this QA ledger. The original runs encountered wrong-region HTTP 403; later full-run trace URLs
+were confirmed after configuring the AWS endpoint.
 
 Pricing checked against [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 and [OpenAI tools pricing](https://developers.openai.com/api/docs/pricing) on December 20, 2026.
@@ -93,7 +136,7 @@ its successful pause; its pre-rejection snapshot remains in `code-review-reasone
 ## Original region issue and remaining evidence
 
 The configured LangSmith API and the checked EU endpoint returned 403. Additional regional
-credential probes were blocked by automatic approval review and were not executed. The user subsequently identified the AWS host, which was checked with the existing key and succeeded. Full article trace evidence remains to be captured on the corrected endpoint. Region URLs are documented in [LangSmith Cloud regions](https://docs.langchain.com/langsmith/cloud-regions).
+credential probes were blocked by automatic approval review and were not executed. The user subsequently identified the AWS host, which was checked with the existing key and succeeded. Full article-run trace URLs have since been confirmed on the corrected endpoint; a teacher-accessible screenshot or sharing link still needs to be supplied. Region URLs are documented in [LangSmith Cloud regions](https://docs.langchain.com/langsmith/cloud-regions).
 No new account, billing plan, key, workspace or public sharing link was created by QA.
 
 A successful generated article does not establish factual truth: evidence is cited search

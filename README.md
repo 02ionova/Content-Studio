@@ -255,7 +255,9 @@ Research URLs must appear in real search citation annotations. The application c
 
 `after_review` is a real conditional LangGraph edge. On failure it routes to `writer` only while `revision_count < max_revisions`; otherwise it saves an unverified draft. Each Writer re-entry increments the shared budget. Human changes, edited-article failures, and SEO failures consume the same finite budget. For localized factual corrections, Writer returns indexed `SectionPatch` replacements; the application applies them only to the reviewer’s rejected excerpts and retains surrounding prose verbatim. Earlier rejected claims and corrections remain in context. Unknown or repeated patch indexes are rejected. The title is reviewed separately; unaffected sections are retained verbatim. Human requests and global citation, length, or coverage issues trigger a broader pass. History retains every Writer and Editor version.
 
-Editor output is fully fact-checked again. Body length is measured without citation URLs and headings; a deviation over 30% triggers correction through the same bounded path. Reviewer excerpts tolerate whitespace and typographic quote differences and are mapped back to the original text for corrections; paraphrased or invented excerpts still fail. SEO metadata also receives factual review before approval.
+Writer sections receive explicit body-word bounds. A rewritten section below 80% of its budget gets at most one expansion request; this is an extra API call, not another article revision round. Factual patches and unaffected sections are not expanded.
+
+Editor output is fully fact-checked again. Body length is measured without citation URLs and headings; a deviation over 30% triggers correction through the same bounded path. Reviewer excerpts tolerate whitespace and typographic quote differences and are mapped back to the original text for corrections; paraphrased or invented excerpts still fail. If an edit takes a length-compliant draft outside those bounds, the edit is recorded and rejected; the retained draft still undergoes final factual review. The editor receives earlier rejected claims and corrections. Local factual patches to an already edited article retain its style pass instead of sending it through another model rewrite. A reviewer that invents a non-existent excerpt gets one retry against the unchanged text; a second invalid report still fails. SEO metadata also receives factual review before approval.
 
 The deterministic demonstration is `tests/test_graph.py::test_actual_conditional_writer_revision`, which forces the first review to fail, observes a real Writer re-entry, and then reaches the approval interrupt. Actual bounded Writer revision loops have now been observed in paid QA; the real-example script records whether one occurs in each run.
 
@@ -267,7 +269,7 @@ The gate remains paused across service reconstruction, which is covered by a fil
 
 ## Testing and continuous integration
 
-Latest local offline result: **91 passed, 1 live test deselected**. The original implementation run recorded 39 passed and 1 skipped on Python 3.14. The skipped test is the intentionally opt-in, paid real-service test. Ruff lint/format and `pip check` also passed. The application was launched with Streamlit and viewed in Chromium without rendering exceptions.
+Latest local offline result: **114 passed, 1 live test deselected**. The original implementation run recorded 39 passed and 1 skipped on Python 3.14. The skipped test is the intentionally opt-in, paid real-service test. Ruff lint/format and `pip check` also passed. The application was launched with Streamlit and viewed in Chromium without rendering exceptions.
 
 ```bash
 ruff check .
@@ -328,7 +330,7 @@ does not identify the cause of an agent failure.
 
 ## Known limitations
 
-- Real generation has been exercised, but quality is not guaranteed for every topic. AWS LangSmith connectivity is confirmed, but a full article trace remains to be captured; the human-approved example deliverable is still incomplete.
+- Real generation has been exercised, but quality is not guaranteed for every topic. A full article trace is confirmed on AWS LangSmith. The latest 1000-word marketing QA reached human approval with 903 body words and SEO after two revisions; the human-approved example deliverable is still incomplete.
 - Factual review is LLM-based and grounded in cited search synthesis, not an independent full-text evidence retrieval system. A valid URL does not prove a claim; reviewers can still miss errors or accept weak evidence. Human source inspection remains necessary.
 - Writer and reviewer can share a model and have correlated errors. Use the role override for a stronger reviewer where appropriate.
 - All revisions are bounded, so strict factual/length validation can end in an unpublished draft. Source retrieval is not automatically repeated after initial research; narrow the topic and start a new run if evidence is inadequate.
@@ -376,10 +378,10 @@ Add evidence-level full-page retrieval with source integrity controls, an indepe
 | Functional GUI with statuses and all views | `app.py` | App tests and actual homepage screenshot |
 | Markdown and JSON exports | `export.py` and Exports view | Publish/export guard tests |
 | LangSmith including direct SDK calls | `tracing.py`, `wrap_openai`, traced graph/operations | Implemented; remote upload not yet verified |
-| Real complete example and actual trace | `scripts/run_example.py`, destination `examples/` | Verified unapproved QA article exists locally; human-approved example and remote trace remain incomplete |
+| Real complete example and actual trace | `scripts/run_example.py`, destination `examples/` | Verified 903-word QA article, SEO and confirmed full trace exist locally; human-approved example remains outstanding |
 | Real screenshots | Homepage and local QA browser captures | Six generated views captured locally; LangSmith trace unavailable |
 | Configuration, limits, retries, secret exclusions | `config.py`, `.env.example`, `.gitignore` | Configuration and API error tests |
-| Pytest, Ruff, GitHub Actions | `tests/`, `ci.yml` | Local 91 pass/1 live deselected; historical remote CI linked above |
+| Pytest, Ruff, GitHub Actions | `tests/`, `ci.yml` | Local 114 pass/1 live deselected; historical remote CI linked above |
 | README, diagrams, choices, retrospective | This document | Complete with explicit evidence limitations |
 | Incremental Git commits and pushes | Repository history | Milestones pushed to `main`; existing history preserved |
 

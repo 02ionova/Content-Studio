@@ -115,3 +115,28 @@ def test_word_budget_distribution_does_not_inflate_short_articles():
         budgets = word_budgets(weights, target)
         assert sum(budgets) == target
         assert min(budgets) >= 30
+
+
+def test_short_section_gets_one_bounded_expansion_with_measured_count(fake, monkeypatch):
+    original = fake.structured
+    writing = []
+
+    def structured(role, payload, schema):
+        if schema is ArticleSection:
+            writing.append(payload)
+            return ArticleSection(heading="Workflow", markdown="Only three words")
+        return original(role, payload, schema)
+
+    monkeypatch.setattr(fake, "structured", structured)
+    state = PipelineState(
+        topic="Test",
+        target_word_count=300,
+        research=fake.research("AI", "developers"),
+        outline=fake.structured("outliner", {}, Outline),
+    )
+    result = writer.run(state, fake)
+    assert len(writing) == 2  # A persistently short response cannot create an unbounded loop.
+    assert writing[1]["current_section_words"] == 3
+    assert writing[1]["minimum_section_words"] == 255
+    assert writing[1]["existing_section"]["markdown"] == "Only three words"
+    assert result["revision_count"] == 0

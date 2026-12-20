@@ -212,3 +212,40 @@ def test_excerpt_tolerance_does_not_accept_changed_facts_or_urls(excerpt):
     )
     assert not checked.passed
     assert checked.validation_errors
+
+
+@pytest.mark.parametrize("second_kind", ["valid", "invalid", "unsupported"])
+def test_invalid_reviewer_excerpt_retries_once_without_rewriting_article(second_kind):
+    from unittest.mock import Mock
+
+    from content_studio.agents.fact_checker import review
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.state import PipelineState
+
+    def report(claim, classification="supported"):
+        return FactReport(
+            coverage_complete=True,
+            review_notes=[],
+            claims=[
+                ClaimReview(
+                    claim=claim,
+                    classification=classification,
+                    source_ids=["S1"],
+                    explanation="Test assessment",
+                    correction="",
+                )
+            ],
+        )
+
+    text = "Agents assist developers."
+    invalid = report("Invented reviewer excerpt.")
+    second = (
+        invalid
+        if second_kind == "invalid"
+        else report(text, "unsupported" if second_kind == "unsupported" else "supported")
+    )
+    backend = Mock(structured=Mock(side_effect=[invalid, second]))
+    checked = review(PipelineState(topic="Test", research=corpus()), backend, text, "Writer draft")
+    assert backend.structured.call_count == 2
+    assert all(call.args[1]["text"] == text for call in backend.structured.call_args_list)
+    assert checked.passed == (second_kind == "valid")
