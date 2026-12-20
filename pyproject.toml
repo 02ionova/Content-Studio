@@ -24,6 +24,7 @@ content_studio = ["prompts/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = ["live: paid real API integration (explicit opt-in)"]
 
 [tool.ruff]

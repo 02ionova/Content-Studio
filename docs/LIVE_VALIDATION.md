@@ -14,8 +14,9 @@ approved or published automatically.
 
 Local evidence: `artifacts/live-validation/marketing-grounded-length-fixed/` contains
 `state.json`, `summary.json`, `unpublished.md`, `seo_metadata.json`, factual reports,
-and research sources. The summary contains the confirmed trace URL. These artifacts
-are ignored by Git and are not an approved example in the repository.
+and research sources. The summary contains the confirmed trace URL. The original artifacts remain local. The actual generated post, sources, SEO, reviews,
+execution history, and sanitized full-trace export have now also been copied into
+`examples/marketing/` for the assignment. They retain their unpublished status.
 
 Two earlier 1000-word probes, `marketing-length-fixed` and
 `marketing-length-review-fixed`, stopped unpublished. They exposed invented reviewer
@@ -136,9 +137,22 @@ its successful pause; its pre-rejection snapshot remains in `code-review-reasone
 ## Original region issue and remaining evidence
 
 The configured LangSmith API and the checked EU endpoint returned 403. Additional regional
-credential probes were blocked by automatic approval review and were not executed. The user subsequently identified the AWS host, which was checked with the existing key and succeeded. Full article-run trace URLs have since been confirmed on the corrected endpoint; a teacher-accessible screenshot or sharing link still needs to be supplied. Region URLs are documented in [LangSmith Cloud regions](https://docs.langchain.com/langsmith/cloud-regions).
+credential probes were blocked by automatic approval review and were not executed. The user subsequently identified the AWS host, which was checked with the existing key and succeeded. Full article-run trace URLs have since been confirmed on the corrected endpoint; the sanitized full-span JSON export and its local visualization are now committed for teacher inspection without account access. A public sharing link or LangSmith-console screenshot has not been created. Region URLs are documented in [LangSmith Cloud regions](https://docs.langchain.com/langsmith/cloud-regions).
 No new account, billing plan, key, workspace or public sharing link was created by QA.
 
 A successful generated article does not establish factual truth: evidence is cited search
 synthesis, not independently fetched full pages. Human review and the approval interrupt
 remain required. Bounded revision exhaustion remains a legitimate unpublished outcome.
+
+## Subsequent electric-versus-diesel UI run
+
+User-started run `21e2e972-a204-4f16-8c86-bce244aa0db2` requested a 1000-word
+comparison of electric and diesel cars. It stopped unverified after three corrections.
+The last report has an excerpt not found verbatim in the article and a partially
+supported inference joining life-cycle and production-impact evidence. No provider
+error was recorded, and SEO was not reached. The supplied PDF also shows repeated
+paragraph ideas and attribution of an EEA statement to an IEA-linked source; this
+illustrates the limits of multi-source search synthesis and downstream attribution.
+This run is not claimed as a successful validation. It was started through the UI,
+outside the QA spend ledger. One verified marketing example does not establish a
+success rate across topics or guarantee source accuracy.

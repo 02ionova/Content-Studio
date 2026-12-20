@@ -12,10 +12,12 @@ The LangSmith region mismatch is fixed: the account uses the AWS endpoint. Full
 article-run trace URLs were remotely confirmed during the latest QA, including runs
 that correctly ended unpublished. A confirmed trace does not imply a verified article.
 
-**A human-approved example remains outstanding.** QA never grants publication
-approval. The `examples/` directory does not yet contain a human-approved article.
-Local generated artifacts are ignored by Git; they are evidence available on this
-workstation, not files delivered to a fresh checkout.
+**The produced-post and trace deliverables are committed under `examples/marketing/`.**
+The actual post retains its verified/unpublished label. Its sources, SEO, reviews,
+execution history, and sanitized remote trace data are included. Current application
+screenshots and a visualization of the exported trace are in `docs/screenshots/`.
+QA never grants publication approval. Private checkpoints and other local generated
+artifacts remain ignored by Git.
 
 ## Implementation and validation
 
@@ -67,14 +69,18 @@ Paid QA uses `scripts/verify_live.py` and its persistent local spend ledger. It 
 automatically approve articles. The ledger does not include app requests started
 separately by the user. See [live validation](LIVE_VALIDATION.md).
 
-## Remaining delivery actions
+## Review and publication
 
-1. Review a verified real draft and explicitly approve or reject it.
-2. If approved, include the actual article and reports in `examples/` using the
-   documented example workflow; do not relabel an unverified draft as approved.
-3. Capture a sanitized full LangSmith trace screenshot or configure a shareable link
-   if the assignment requires evidence accessible to the teacher.
-4. Commit and push the final source and approved evidence, then confirm current CI.
+The required example and trace evidence are supplied. A teacher can inspect the
+committed Markdown, JSON, trace visualization, and app screenshots without the local
+SQLite database. The authenticated LangSmith link needs workspace permission; no
+public sharing permission has been created. A human can separately approve or reject
+the paused article. That bonus gate remains deliberately pending.
+
+The later electric-versus-diesel UI run exhausted three revisions, with an invalid
+reviewer excerpt and a partially supported inference. It is not presented as a
+successful example. Additional topics can still expose evidence-attribution and
+review-consistency problems; see the live-validation limitations.
 
 The original implementation-phase report described missing credentials. That is
 historical: credentials have since been authorized and real service testing has run.

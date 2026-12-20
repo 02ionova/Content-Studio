@@ -1,0 +1,28 @@
+{
+  "run_id": "24a9ad06-588c-476d-890e-f9f758bfc40c",
+  "status": "awaiting_approval",
+  "approval_status": "pending",
+  "trace_id": "b572da0e-12c9-4853-bf54-2b05018c6545",
+  "trace_url": "https://aws.smith.langchain.com/o/74e1ba3c-8818-4800-8adb-7f8df3537f6c/projects/p/f38beeaf-cd68-46e1-ba00-9efe3b280b2a/r/b572da0e-12c9-4853-bf54-2b05018c6545?trace_id=b572da0e-12c9-4853-bf54-2b05018c6545&start_time=2026-12-20T12:07:49.258091",
+  "trace_links": [
+    "https://aws.smith.langchain.com/o/74e1ba3c-8818-4800-8adb-7f8df3537f6c/projects/p/f38beeaf-cd68-46e1-ba00-9efe3b280b2a/r/b572da0e-12c9-4853-bf54-2b05018c6545?trace_id=b572da0e-12c9-4853-bf54-2b05018c6545&start_time=2026-12-20T12:07:49.258091"
+  ],
+  "trace_warning": null,
+  "events": [
+    "researcher: Completed",
+    "outliner: Completed",
+    "writer: Completed",
+    "fact_checker: Revision required",
+    "writer: Completed",
+    "fact_checker: Completed",
+    "editor: Completed",
+    "final_validation: Revision required",
+    "writer: Completed",
+    "fact_checker: Completed",
+    "editor: Completed",
+    "final_validation: Completed",
+    "seo: Completed",
+    "human_approval: Waiting"
+  ],
+  "errors": []
+}

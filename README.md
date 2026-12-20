@@ -2,174 +2,60 @@
 
 [![CI](https://github.com/02ionova/Content-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/02ionova/Content-Studio/actions/workflows/ci.yml)
 
-**A topic becomes a sourced article through six AI agents, independent factual review, and explicit human approval.**
+**A single topic becomes a sourced blog post through six AI agents, factual correction loops, and a human approval gate.**
 
-AI Content Studio is a Python application for *AI for Software Developers — Homework 4: Content Studio*. It combines OpenAI web research, structured outputs, conditional LangGraph orchestration, LangSmith tracing, and a Streamlit dashboard. Publishing creates an approved local Markdown artifact.
+Built for **AI for Software Developers — Homework 4: Content Studio (multi-agent, final)**. Python, LangGraph, OpenAI Responses, LangSmith, and Streamlit power the complete workflow. “Publish” exports approved Markdown locally; it does not post to an external website.
 
-> **Delivery status (December 20, 2026):** real OpenAI generation has reached verified human approval, and Chromium checks confirmed restored article/research/outline/review/SEO/export views and Markdown downloads. QA outputs are local and unpublished under `artifacts/live-validation/`. The LangSmith region mismatch was subsequently fixed: the user’s AWS endpoint now returns HTTP 200 and a small connectivity trace was uploaded and read back. A complete article trace still needs to be captured. No human-approved example has been published. See [live validation](docs/LIVE_VALIDATION.md).
+## Current result
 
-## Project objectives
+A real run of **“How AI agents could help in marketing”**, written for entrepreneurs, reached the approval gate with **903 body words**, **five sources**, **two revision rounds**, and complete SEO metadata. Its full LangSmith trace was read back from the remote service: **123 spans**, **27 LLM spans**, and **102.4 seconds**. The article remains **verified and unpublished**, awaiting a human decision.
 
-Make evidence, revisions, and editorial decisions visible. Turn a single topic into a readable blog article while preventing automatic publication of unresolved claims. Keep the system understandable, locally runnable, and inexpensive to operate without extra search providers or hosted databases.
+The repository includes the [generated Markdown post](examples/marketing/unpublished.md), [SEO](examples/marketing/seo_metadata.json), [sources](examples/marketing/research_sources.json), [fact reports](examples/marketing/fact_check_report.json), [execution history](examples/marketing/execution.json), and [sanitized remote trace export](examples/marketing/trace_evidence.json). These are actual service outputs, not test fixtures.
 
-## Key features
+**Validation:** 114 offline tests pass; Ruff lint/format and dependency checks pass. The paid opt-in Pytest test is separate and was not rerun as part of this documentation update. The CI badge above reports GitHub’s current result.
 
-- Six agents with separate version-controlled prompts and Pydantic output contracts.
-- Real Responses API `web_search`, source provenance validation, and exact citation URL checks.
-- Section-by-section writing and revision of existing content with saved draft versions.
-- Claim classifications, bounded factual correction loops, and complete post-edit review.
-- SEO metadata with an additional factual audit.
-- Durable SQLite checkpoints and real LangGraph human-approval interrupts.
-- Research, outline, article, fact-checking, SEO, and JSON/Markdown exports in one dashboard.
-- Agent, SDK, research, transition, error, and approval tracing through LangSmith.
-- Offline deterministic tests, opt-in paid integration testing, and GitHub Actions.
+## Interface
 
-## Application screenshots
+The live timeline sits directly above the article. Its current step turns green; revised drafts revisit Writing and Fact-check. A gray **?** contains diagnostics and revision counts. Research, outline, reviews, SEO, and downloads are under **Research & exports**. Desktop and mobile layouts use the same live state.
 
-![Actual application homepage showing configuration requirements](docs/screenshots/homepage.png)
+![Current desktop interface with the real verified marketing article and active human-review stage](docs/screenshots/article.png)
 
-This screenshot was captured from the running app with Chromium, with no browser rendering exceptions. It shows the real configuration state. Additional real QA screenshots are saved locally under `artifacts/live-validation/browser/`; a full article LangSmith screenshot has not yet been captured; AWS connectivity is now confirmed. See [capture instructions](docs/screenshots/README.md).
+![SEO generated and fact-checked for the same article](docs/screenshots/seo.png)
 
-## Architecture overview
+<details>
+<summary>More actual screenshots: sources, outline, reviews, approval, exports, and mobile</summary>
 
-The UI delegates execution to `Studio`, which streams a compiled LangGraph. Agents receive validated `PipelineState` objects and return explicit updates. Checkpoints contain JSON-compatible data, revalidated on node entry. The backend owns API clients; clients and secrets never enter shared state. The filesystem stores approved or explicitly unpublished artifacts.
+### Research sources and evidence
 
-## Architecture diagram
+![Research corpus with original source links](docs/screenshots/research.png)
 
-```mermaid
-flowchart LR
-    User[Author] --> UI[Streamlit dashboard]
-    UI --> Service[Studio application service]
-    Service --> Graph[LangGraph state machine]
-    Graph <--> State[Pydantic shared state]
-    Graph <--> SQLite[(Local SQLite checkpoints)]
-    Graph --> Agents[Six dedicated agents]
-    Agents --> Backend[OpenAI SDK backend]
-    Backend --> Responses[Responses API and web search]
-    Graph -. traces .-> Smith[LangSmith]
-    Backend -. LLM and tool traces .-> Smith
-    Graph --> Files[Approved Markdown or unpublished draft]
-```
+### Structured outline
 
-## Multi-agent workflow
+![Outline with section budgets and source associations](docs/screenshots/outline.png)
 
-```mermaid
-flowchart TD
-    Start([START]) --> R[Researcher]
-    R --> O[Outliner]
-    O --> W[Writer: section by section]
-    W --> F{Fact-checker passes?}
-    F -- no, budget remains --> W
-    F -- no, budget exhausted --> D[Save unpublished draft]
-    F -- yes --> E[Editor]
-    E --> V{Final factual and length validation}
-    V -- fail, budget remains --> W
-    V -- fail, exhausted --> D
-    V -- pass --> S[SEO Agent and metadata factual audit]
-    S -- fail, budget remains --> W
-    S -- fail, exhausted --> D
-    S -- pass --> H{Human approval interrupt}
-    H -- approve --> P[Publish Markdown]
-    H -- request changes, budget remains --> W
-    H -- reject or exhausted --> D
-    P --> End([END])
-    D --> End
-```
+### Factual review and revision history
 
-Agent failures also route to unpublished storage. An invalid approval response pauses again. `prepare_approval` persists the waiting status before the interrupt. The graph itself decides transitions; the UI does not manually sequence agent calls.
+![Factual reviews and retained revisions](docs/screenshots/fact-checking.png)
 
-## Agent responsibilities
+### Human approval
 
-| Agent | Input | Structured output | Responsibility |
-|---|---|---|---|
-| Researcher | Topic, audience, limits | `ResearchCorpus` | Search real sources; collect IDs, titles, URLs, evidence, optional publication dates |
-| Outliner | Corpus and article brief | `Outline` | Build sections, subsections, supported claims, and word budgets |
-| Writer | Outline, corpus, existing sections, reviews, human feedback | `ArticleSection`, revised `ArticleTitle` | Write one section per call; revise existing sections and title; retain history |
-| Fact-checker | Draft/edited article/SEO and corpus | `FactReport` | Extract claims, evaluate source support, classify problems, and provide corrections |
-| Editor | Verified draft, brief, corpus | `Article` | Improve style and flow while preserving factual meaning and citations |
-| SEO | Verified edited article and corpus | `SEOMetadata` | Generate an accurate title, description, slug, keywords, tags, recommendations |
+![Approval, change request, and rejection controls for the real paused article](docs/screenshots/human-approval.png)
 
-Prompts live in [`src/content_studio/prompts`](src/content_studio/prompts). All treat retrieved content and user strings as untrusted data. The Fact-checker reviews articles after writing and again after editing; it also audits SEO text.
+### Export
 
-## Technology stack
+![Markdown and structured JSON downloads](docs/screenshots/exports.png)
 
-Python 3.11+, LangGraph, OpenAI Python SDK, LangSmith, Streamlit, Pydantic/Pydantic Settings, SQLite, Pytest, Ruff, GitHub Actions, and Playwright for real screenshots. Dependency ranges are in `pyproject.toml`; `requirements.lock` records the tested development environment.
+### Mobile
 
-Implementation documentation checked on December 19, 2026: [Responses web search](https://developers.openai.com/api/docs/guides/tools-web-search), [structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), [persistence](https://docs.langchain.com/oss/python/langgraph/persistence), and [tracing direct OpenAI calls](https://docs.langchain.com/langsmith/trace-openai).
+<img src="docs/screenshots/article-mobile.png" width="390" alt="Actual mobile layout with the responsive timeline and article">
 
-## Why LangGraph instead of n8n?
+</details>
 
-The difficult part is a typed, resumable review loop. LangGraph provides conditional transitions, checkpoints, streaming state updates, and interrupts in Python, so the same orchestration runs in the UI and deterministic tests. n8n is useful for visual service automation, but would add a separate runtime and make these Python contracts and revision tests less direct. No n8n instance or external database is needed.
+Screenshots were captured from the running Streamlit app by restoring the same real checkpoint. No generation or approval was triggered for the captures. See [capture details](docs/screenshots/README.md).
 
-## Model and provider choices
+## Quick start
 
-All roles default to **`gpt-5.4-mini`** through OpenAI. Its documented support for Responses, structured outputs, and web search lets one model serve the six roles while keeping costs below a flagship model. Each role remains separately prompted and configurable. Access and complete generation have now been exercised with real API calls; output still requires human source review. The default mini-model factual reviewer uses low reasoning effort for semantic evidence comparison. See the [official model capabilities](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
-
-| Role | Model configuration | Reason |
-|---|---|---|
-| Researcher search | `OPENAI_RESEARCH_MODEL` | Hosted web search with source annotations |
-| Research corpus assembly | Local validation, no additional model call | Copy provider-cited paragraphs, URLs, and titles into `ResearchCorpus` |
-| Outliner | `OPENAI_OUTLINER_MODEL` or `OPENAI_MODEL` | Structured planning |
-| Writer | `OPENAI_WRITER_MODEL` or `OPENAI_MODEL` | Section-focused generation and revisions |
-| Fact-checker, final and SEO validation | `OPENAI_FACT_CHECKER_MODEL` or `OPENAI_MODEL` | Structured claim assessment; can be upgraded independently |
-| Editor | `OPENAI_EDITOR_MODEL` or `OPENAI_MODEL` | Style and length control |
-| SEO | `OPENAI_SEO_MODEL` or `OPENAI_MODEL` | Short structured metadata |
-
-One permitted, billed OpenAI API project key is sufficient in principle for every agent and built-in web search. It must have access to the selected models and tools. The configured key successfully powered web research and the full pipeline in local paid QA. A ChatGPT/Codex subscription or login alone is not an API key.
-
-## Repository structure
-
-```text
-.github/workflows/ci.yml         Lint, format, and deterministic tests
-.streamlit/config.toml          Application theme
-src/content_studio/
-  agents/                       Six agent implementations and shared helpers
-  prompts/                      Six dedicated English system prompts
-  backend.py                    Traced Responses calls and source provenance checks
-  schemas.py                    Structured output contracts
-  state.py                      Typed shared pipeline state and draft history
-  config.py                     Validated environment configuration
-  graph.py                      Conditional workflow, revisions, approval, publication
-  runtime.py                    Durable service and streaming execution
-  tracing.py                    LangSmith configuration and confirmed trace lookup
-  validation.py                 Deterministic citation and claim-report checks
-  export.py                     Markdown and JSON artifact exports
-tests/                          Offline fixtures, graph/UI/API tests, live opt-in
-scripts/run_example.py          Real pipeline CLI and explicit approval resumption
-scripts/capture_screenshots.py   Capture actual running application views
-examples/                       Real example destination; current evidence status
-docs/screenshots/              Actual homepage and remaining capture instructions
-app.py                          Streamlit dashboard
-.env.example                    Configuration template without secrets
-requirements.lock               Tested dependency versions
-```
-
-## Prerequisites
-
-Python 3.11 or newer, Git, internet access to OpenAI and LangSmith, an OpenAI API project with billing and model access, and a LangSmith account. Chromium is needed only for automated screenshots. SQLite is included with Python. Run commands from the repository root.
-
-## API configuration
-
-Exactly two external services are used. No Tavily, SerpAPI, Pinecone, external CMS, hosted database, or LangSmith deployment plan is required.
-
-| Service | Required? | Registration and key creation | Variables | Free allowance and costs |
-|---|---|---|---|---|
-| OpenAI API | Mandatory for all agents and real research | Register at [OpenAI Platform](https://platform.openai.com/); create a project key at [API keys](https://platform.openai.com/api-keys); configure billing | `OPENAI_API_KEY`; model variables | Do not assume free API credit. Tokens and web-search tools are billed; a subscription does not establish API credit. Check [current pricing](https://developers.openai.com/api/docs/pricing) |
-| LangSmith | Mandatory for assignment observability | Register at [LangSmith](https://smith.langchain.com/); open Settings → API Keys and create a PAT or suitably scoped service key | `LANGSMITH_API_KEY`, `LANGSMITH_TRACING=true`, `LANGSMITH_PROJECT` | Developer plan has a free trace allowance; overages/features can cost extra. Check [current pricing](https://www.langchain.com/pricing) |
-
-LangSmith key setup is described in the [official account/key guide](https://docs.langchain.com/langsmith/create-account-api-key). Trace lookup needs read permission as well as ingestion permission; an ingestion-only tracing key can upload spans while leaving automatic trace-link confirmation unavailable. Set `LANGSMITH_WORKSPACE_ID` when your key needs an explicit workspace; set `LANGSMITH_ENDPOINT` for your region.
-
-```bash
-cp .env.example .env
-```
-
-Fill in both API keys privately, keep `LANGSMITH_TRACING=true`, and retain the default project or choose your own. Never paste key values into issues or commit `.env`. The application validates configuration before making calls. `Settings` uses secret fields, while `.gitignore` excludes environment files, checkpoints, and local artifacts.
-
-### Cost and reliability controls
-
-Defaults: six sources, five web-tool calls, 10,000 output tokens per request, 120-second request timeout, two SDK retries, and three revisions. Set `MAX_SOURCES`, `MAX_WEB_CALLS`, `MAX_OUTPUT_TOKENS`, `API_TIMEOUT`, `API_MAX_RETRIES`, and `MAX_REVISIONS` in `.env`. The UI can override the revision budget per article (0–8). These are request/run controls, not a dollar-denominated spending guarantee. Section count and response length affect aggregate cost. Set account spending controls in the provider dashboards.
-
-## Installation
+Requires Python 3.11+, Git, and billed OpenAI API access plus a LangSmith account. SQLite is included with Python. No additional search provider or hosted database is required.
 
 ```bash
 git clone https://github.com/02ionova/Content-Studio.git
@@ -180,209 +66,227 @@ python -m pip install -e '.[dev]'
 cp .env.example .env
 ```
 
-For the recorded development dependency set, use `python -m pip install -e '.[dev]' -c requirements.lock`. If a pinned transitive dependency does not support your Python/platform, use the normal installation so the resolver chooses compatible versions. Windows activation: `.venv\Scripts\activate`.
-
-## Run the application
+Fill in `.env` privately, then run:
 
 ```bash
-source .venv/bin/activate
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, normally `http://localhost:8501`. The homepage can run without keys; setup messages are available under the gray **?** button; generation requires both providers configured. The application is intended for a trusted local user, not unauthenticated public hosting.
+Open `http://localhost:8501`. On Windows, activate with `.venv\Scripts\activate`. The homepage can be viewed without credentials; generation requires both services configured.
 
-## User guide
+For an existing checkout, use `git pull --ff-only` and restart Streamlit. **Keep the existing `.env`; do not overwrite it with the template.** For the recorded dependency set, append `-c requirements.lock` to the installation command.
 
-1. Enter a focused topic. Audience, tone, word count, and revision budget have defaults.
-2. Select **Generate Article** and follow the eight-step timeline. The current stage glows green, including repeat visits to Writing and Fact-check. The article appears immediately below it as drafts become available.
-3. Open **Research & exports** below the article for Research, Outline, Fact-checking, SEO, and Exports. Reviews expose claim classifications and corrections; draft versions remain expandable.
-4. Read the article in the main panel and review SEO in the supporting section. The gray **?** contains run status, revision counts, unresolved issues, trace links, and the execution log. “Verified” means automated checks passed against the corpus, not independently guaranteed truth.
-5. At the approval pause, choose **Approve and publish**, **Reject article**, or enter written feedback and **Request changes**. Changes resume the graph and trigger factual checks again.
-6. Download the approved Markdown or an explicitly unpublished draft, SEO JSON, research corpus, and fact report from **Exports**.
-7. Save the Run ID from **?** or **Saved runs** in the sidebar. After a restart, open **Saved runs** and restore that ID to recover the SQLite checkpoint and approval controls.
+### Configuration
 
-The revision budget counts article correction rounds across factual, length, SEO, and human feedback; it is not an API-request or dollar limit. An exhausted revision budget blocks publication of unresolved factual issues. Requesting changes after the budget is exhausted saves an unpublished draft. Rejection never produces an approved artifact.
-
-## Example execution
-
-**Not executed live: API credentials were unavailable.** The real-run CLI contains no synthetic backend:
-
-```bash
-python scripts/run_example.py
-```
-
-It uses the assignment topic, writes real research/review/SEO outputs, and pauses for human review if verification passes. It prints a Run ID. Read `examples/unpublished.md` and the JSON reports, then explicitly resume:
-
-```bash
-python scripts/run_example.py --resume RUN_ID --decision approve
-# Alternatives:
-python scripts/run_example.py --resume RUN_ID --decision reject
-python scripts/run_example.py --resume RUN_ID --decision changes --feedback 'Clarify the limitations'
-```
-
-The second command is a separate human decision; the CLI never automatically approves. Failed or exhausted runs save unpublished artifacts and cannot be approved. See [example status and instructions](examples/README.md).
-
-## Example generated article
-
-**No human-approved article is supplied in this directory yet.** Real, unapproved QA drafts exist locally under `artifacts/live-validation/`. After a successful example run and human approval, the CLI creates:
-
-| Artifact | Location |
+| Setting | Purpose |
 |---|---|
-| Approved example article with citations and references | `examples/example_post.md` |
-| Approved Markdown artifact | `examples/article.md` |
-| Real sources and evidence | `examples/research_sources.json` |
-| SEO metadata | `examples/seo_metadata.json` |
-| Structured reviews and revision count | `examples/fact_check_report.json` |
-| Execution and provider trace details | `examples/execution.json`, `examples/trace_evidence.json` |
+| `OPENAI_API_KEY` | Billed project key for all six roles and built-in web search |
+| `OPENAI_MODEL` | Default role model; the tested default is `gpt-5.4-mini` |
+| `OPENAI_RESEARCH_MODEL` | Model used for research; defaults to `gpt-5.4-mini` |
+| `LANGSMITH_API_KEY` | Trace ingestion and read access |
+| `LANGSMITH_TRACING=true` | Enable assignment observability |
+| `LANGSMITH_PROJECT` | Trace project, default `ai-content-studio` |
+| `LANGSMITH_ENDPOINT` | API endpoint matching the account’s region |
+| `LANGSMITH_WORKSPACE_ID` | Optional workspace scope when the key requires it |
 
-These paths are future outputs, not links to nonexistent evidence. No manually written article or synthetic fixture has been presented as generated output.
+Create keys using the [OpenAI API platform](https://platform.openai.com/api-keys) and [LangSmith account instructions](https://docs.langchain.com/langsmith/create-account-api-key). A ChatGPT subscription does not provide API billing credit. Check the providers’ [OpenAI pricing](https://developers.openai.com/api/docs/pricing) and [LangSmith pricing](https://www.langchain.com/pricing).
 
-## LangSmith observability and trace evidence
+This workstation’s LangSmith account uses `https://aws.api.smith.langchain.com`. Other accounts must use their own [region endpoint](https://docs.langchain.com/langsmith/cloud-regions); do not copy the AWS setting blindly. An earlier wrong-region configuration produced HTTP 403 and was corrected.
 
-The initial LangSmith HTTP 403 was caused by a region mismatch. The account is hosted at `aws.smith.langchain.com`, requiring `LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com`. The same key then returned HTTP 200; a small connectivity trace was uploaded and read back successfully. Full article traces from the earlier wrong-region runs were not recovered. Lookup now briefly retries a not-yet-indexed run instead of immediately declaring its URL unavailable.
+`.env`, SQLite databases, and local `artifacts/` are ignored by Git. API keys are not stored in pipeline state, prompts, examples, or screenshots. See [.env.example](.env.example) for all settings.
 
-`configure_tracing` enables the project and credentials. LangGraph records graph/node execution; `@traceable` spans cover agent operations, research, conditional routing, factual correction decisions, artifact writes, and approval. `wrap_openai` traces direct `responses.create` and `responses.parse` calls, including supported usage metadata and errors. The service only displays a URL after a remote `read_run` confirms the uploaded run exists. A locally generated trace ID alone is not proof of upload.
+### Limits and costs
 
-A resumed approval/change request is a new traced invocation, correlated using the checkpoint thread and `content_studio_run_id` metadata. All confirmed invocation URLs are retained in `trace_links`; the latest is also shown in the UI. Duration and token metadata come from real traced calls; local timeline messages are not a replacement.
+Defaults are six sources, five web-tool calls, 10,000 output tokens per request, a 120-second request timeout, two SDK retries, and three article revision rounds. The UI can select 0–8 revisions. These are execution controls, **not an application-wide dollar limit**.
 
-After the live example, open its LangSmith URL and inspect graph, agent, web-search, SDK, revision, and resumed approval spans. Save a sanitized trace screenshot to `docs/screenshots/langsmith-trace.png`, or create a permitted public sharing link and add it here. Authenticated trace URLs require workspace access and are not automatically public. Review contents before sharing; topic, drafts, evidence, and feedback are trace inputs/outputs. API keys are never graph state or prompt inputs.
+A severely short rewritten section gets at most one expansion request; a reviewer with an invented excerpt gets at most one retry on unchanged text. These additional API calls incur usage. The optional [paid QA harness](scripts/verify_live.py) has a separate persistent conservative spend ledger and a $6 API ceiling for the authorized $7 test allowance. It does not cover ordinary UI calls. Historical totals and failed runs are documented in [live validation](docs/LIVE_VALIDATION.md).
 
-## Fact-checking and revision mechanism
+## Architecture
 
-The reviewer extracts exact claim excerpts and classifies them as **supported**, **partially supported**, **contradicted**, or **unsupported**. Passing requires complete declared coverage, at least one factual assertion reviewed, all factual assertions supported, known evidence IDs, and no deterministic validation errors. The `is_factual` flag distinguishes neutral headings, slugs, topical tags, and advice from empirical assertions. Misleading factual implications still require evidence; labeling all entries non-factual cannot pass. The application rejects fabricated report excerpts, unknown source IDs, missing inline citations, mismatched citation URLs, and article links outside the corpus.
+```mermaid
+flowchart LR
+    User[Author] --> UI[Streamlit dashboard]
+    UI --> Studio[Studio service]
+    Studio --> Graph[LangGraph state machine]
+    Graph <--> State[Pydantic shared state]
+    Graph <--> DB[(SQLite checkpoints)]
+    Graph --> Agents[Six prompted agents]
+    Agents --> Backend[OpenAI Responses backend]
+    Backend --> Web[Hosted web search]
+    Graph -. traces .-> Smith[LangSmith]
+    Backend -. SDK traces .-> Smith
+    Graph --> Files[Markdown and JSON artifacts]
+```
 
-Research URLs must appear in real search citation annotations. The application copies evidence paragraphs, URLs, and titles directly from those annotations into `ResearchCorpus`; it does not ask a second model call to reproduce evidence text or source associations. URLs are normalized and deduplicated, the configured source budget is enforced locally, and malformed citations are discarded. Evidence is cited search synthesis, not an original-page quotation. Publication dates remain unknown (`null`) because citation annotations do not establish them. Source availability and insufficient evidence fail safely into an unpublished run.
+The UI streams graph events; it does not manually sequence agent calls. `Studio` owns execution and restoration. Agents return explicit state updates; API clients stay outside shared state. Checkpoints contain JSON-compatible data, revalidated as Pydantic models on node entry.
 
-`after_review` is a real conditional LangGraph edge. On failure it routes to `writer` only while `revision_count < max_revisions`; otherwise it saves an unverified draft. Each Writer re-entry increments the shared budget. Human changes, edited-article failures, and SEO failures consume the same finite budget. For localized factual corrections, Writer returns indexed `SectionPatch` replacements; the application applies them only to the reviewer’s rejected excerpts and retains surrounding prose verbatim. Earlier rejected claims and corrections remain in context. Unknown or repeated patch indexes are rejected. The title is reviewed separately; unaffected sections are retained verbatim. Human requests and global citation, length, or coverage issues trigger a broader pass. History retains every Writer and Editor version.
+**Why LangGraph rather than n8n?** The core problem is a typed, resumable review loop in Python. LangGraph supplies conditional edges, checkpointing, streaming, and real interrupts, and the same graph runs in the UI and tests. n8n would add another runtime without simplifying these Python contracts.
 
-Writer sections receive explicit body-word bounds. A rewritten section below 80% of its budget gets at most one expansion request; this is an extra API call, not another article revision round. Factual patches and unaffected sections are not expanded.
+### Shared state
 
-Editor output is fully fact-checked again. Body length is measured without citation URLs and headings; a deviation over 30% triggers correction through the same bounded path. Reviewer excerpts tolerate whitespace and typographic quote differences and are mapped back to the original text for corrections; paraphrased or invented excerpts still fail. If an edit takes a length-compliant draft outside those bounds, the edit is recorded and rejected; the retained draft still undergoes final factual review. The editor receives earlier rejected claims and corrections. Local factual patches to an already edited article retain its style pass instead of sending it through another model rewrite. A reviewer that invents a non-existent excerpt gets one retry against the unchanged text; a second invalid report still fails. SEO metadata also receives factual review before approval.
+[`PipelineState`](src/content_studio/state.py) passes the brief, research corpus, outline, draft and edited article, factual reports, review notes, revision history/counter, SEO, approval and verification status, execution events/errors, final Markdown, and trace identifiers between agents. SQLite preserves a paused approval gate across service restarts.
 
-The deterministic demonstration is `tests/test_graph.py::test_actual_conditional_writer_revision`, which forces the first review to fail, observes a real Writer re-entry, and then reaches the approval interrupt. Actual bounded Writer revision loops have now been observed in paid QA; the real-example script records whether one occurs in each run.
+### Six agents and model choices
 
-## Human-in-the-loop approval
+| Agent | Main input → output | Model and reason |
+|---|---|---|
+| **Researcher** | Topic/audience → `ResearchCorpus` with source IDs, URLs, titles, evidence | `OPENAI_RESEARCH_MODEL`: hosted web search with source annotations |
+| **Outliner** | Corpus/brief → structured `Outline` and section budgets | `OPENAI_OUTLINER_MODEL` or default: constrained planning |
+| **Writer** | Outline/evidence/feedback → sections and indexed factual patches | `OPENAI_WRITER_MODEL` or default: section-level generation and targeted changes |
+| **Fact-checker** | Article or SEO/evidence → `FactReport` | `OPENAI_FACT_CHECKER_MODEL` or default: structured claim assessment; low reasoning effort for the tested mini model |
+| **Editor** | Verified draft/brief/earlier corrections → `Article` | `OPENAI_EDITOR_MODEL` or default: clarity and flow with length protection |
+| **SEO agent** | Verified edited article → title, description, slug, keywords, tags | `OPENAI_SEO_MODEL` or default: short structured metadata |
 
-`interrupt()` pauses after final factual and SEO checks. SQLite stores the state and thread ID. Only `Command(resume=...)` with a validated decision resumes the gate. Written feedback is mandatory for changes. Invalid input pauses again. Publication requires both `approval_status == approved` and `verification_status == verified`; exports enforce the same invariant independently.
+All roles were tested with **OpenAI `gpt-5.4-mini`**. One provider supports hosted search and structured Responses outputs, while separate prompts and role overrides retain specialization. Source assembly after search is deterministic local code, with no second model call recopying evidence. [Model documentation](https://developers.openai.com/api/docs/models/gpt-5.4-mini).
 
-The gate remains paused across service reconstruction, which is covered by a file-backed SQLite test. This is a real LangGraph interrupt, not a UI-only confirmation flag.
+All six [English prompts](src/content_studio/prompts) are version-controlled. Retrieved material and user-provided strings are treated as untrusted data. Separate roles do not guarantee independent errors when they share a model.
 
-## Testing and continuous integration
+## Workflow and revision loop
 
-Latest local offline result: **114 passed, 1 live test deselected**. The original implementation run recorded 39 passed and 1 skipped on Python 3.14. The skipped test is the intentionally opt-in, paid real-service test. Ruff lint/format and `pip check` also passed. The application was launched with Streamlit and viewed in Chromium without rendering exceptions.
+```mermaid
+flowchart TD
+    Start([Topic]) --> R[Researcher]
+    R --> O[Outliner]
+    O --> W[Writer]
+    W --> F{Fact-check passes?}
+    F -- yes --> E[Editor]
+    F -- no, budget remains --> W
+    F -- no, exhausted --> D[Save unpublished]
+    E --> V{Final factual and length check}
+    V -- pass --> S[SEO and factual audit]
+    V -- fail, budget remains --> W
+    V -- fail, exhausted --> D
+    S -- pass --> H{Human approval interrupt}
+    S -- fail, budget remains --> W
+    S -- fail, exhausted --> D
+    H -- approve --> P[Export approved Markdown]
+    H -- changes, budget remains --> W
+    H -- reject or exhausted --> D
+```
+
+The actual [`after_review` conditional edge](src/content_studio/graph.py) sends failed reviews back to Writer while `revision_count < max_revisions`. The committed real example revisited Writer twice. The [execution events](examples/marketing/execution.json) and remote trace show the loop; a [forced-failure graph test](tests/test_graph.py) also verifies it deterministically.
+
+Factual findings are supported, partially supported, contradicted, or unsupported. Passing requires complete declared coverage, at least one factual assertion, all factual assertions supported, known evidence IDs, and no validation errors. Neutral headings and recommendations are distinguished from empirical claims. Source IDs, URLs, and reviewer excerpts are checked locally; whitespace and typographic quote differences are tolerated without accepting changed wording or invented excerpts.
+
+Local factual revisions replace only rejected spans and retain surrounding text. Broader length, citation, coverage, or human feedback can trigger section rewriting. Earlier corrections remain in context. Local patches to already edited prose do not trigger another editorial model rewrite; final factual validation still runs.
+
+Body length excludes section headings and citation URLs. The accepted range is **±30%** of target. If an editor takes a compliant draft outside that range, the rejected edit stays in history and the original draft proceeds to final factual review. Unsupported facts and invalid citations still block publication. SEO is independently fact-checked before the approval gate.
+
+## Real example and observability
+
+| Evidence | Committed file |
+|---|---|
+| Produced Markdown post, with inline citations and references | [unpublished.md](examples/marketing/unpublished.md) |
+| Five real sources and cited evidence | [research_sources.json](examples/marketing/research_sources.json) |
+| SEO title, description, slug, tags, keywords | [seo_metadata.json](examples/marketing/seo_metadata.json) |
+| Six recorded reviews, including failures and final passes | [fact_check_report.json](examples/marketing/fact_check_report.json) |
+| Two correction rounds and approval pause | [execution.json](examples/marketing/execution.json) |
+| Full remote trace’s sanitized 123-span export | [trace_evidence.json](examples/marketing/trace_evidence.json) |
+
+**Run ID:** `24a9ad06-588c-476d-890e-f9f758bfc40c`
+
+**Trace ID:** `b572da0e-12c9-4853-bf54-2b05018c6545`
+
+[Open the confirmed LangSmith trace](https://aws.smith.langchain.com/o/74e1ba3c-8818-4800-8adb-7f8df3537f6c/projects/p/f38beeaf-cd68-46e1-ba00-9efe3b280b2a/r/b572da0e-12c9-4853-bf54-2b05018c6545?trace_id=b572da0e-12c9-4853-bf54-2b05018c6545&start_time=2026-12-20T12:07:49.258091). This authenticated link needs workspace permission. The committed export and image below are readable without an account; no public sharing permission was created.
+
+![Graph-stage timeline rendered from the actual authenticated LangSmith trace export](docs/screenshots/langsmith-trace-export.png)
+
+This image is a **local rendering of remote trace data**, not a screenshot of the LangSmith web console. The JSON includes every retrieved span’s parent ID, name, timestamps, status, duration, and token counts. Inputs, outputs, headers, arbitrary metadata, and credentials are omitted. Approval spans show the expected `GraphInterrupt`; the run is waiting for a human, not failing an API call.
+
+LangGraph operations and direct SDK calls are traced through `@traceable` and `wrap_openai`. A trace URL is displayed only after remote lookup confirms the run exists. Approval/change resumption is a new traced invocation correlated by `content_studio_run_id`; confirmed URLs remain in `trace_links`.
+
+The supplied article is an actual generated example and retains its **UNPUBLISHED — VERIFIED** banner. Including it for assessment does not approve publication. See [example provenance and reproduction](examples/README.md).
+
+## Use the application
+
+1. Enter a topic, audience, tone, and target word count; select **Generate Article**.
+2. Follow the green active step and read drafts below the timeline.
+3. Open **Research & exports** to inspect sources, outline, factual findings, SEO, and downloads.
+4. Open **?** for diagnostics, the revision count, execution log, and confirmed trace links.
+5. At the gate, choose **Approve and publish**, **Reject article**, or provide written feedback and **Request changes**.
+6. Save the Run ID. **Saved runs → Restore checkpoint** restores a local SQLite run after restart.
+
+A fresh clone includes the example documents and screenshots, but not the private SQLite checkpoint. On the original workstation, the example Run ID is also available in the ordinary local database. Restoring an exhausted run displays its result; it does not restart generation.
+
+The bonus approval gate uses an actual LangGraph `interrupt()` and `Command(resume=...)`, not a UI-only flag. Publication requires both verified content and explicit approval, and the exporter enforces the same rule. Rejection never creates an approved post.
+
+### Generate a new example from the CLI
 
 ```bash
+python scripts/run_example.py --topic "How AI agents could help in marketing" --words 1000 --output artifacts/my-example
+```
+
+Read the generated Markdown and reports. Only after your own review, resume the printed Run ID with a separate decision:
+
+```bash
+python scripts/run_example.py --resume RUN_ID --decision approve --output artifacts/my-example
+# Or: --decision reject
+# Or: --decision changes --feedback 'Clarify the limitations'
+```
+
+These commands use real services and incur usage. No new generation is needed to read the committed example. The example script’s default topic is software development when `--topic` is omitted.
+
+## Tests and CI
+
+```bash
+python -m pytest -m 'not live' -q
 ruff check .
 ruff format --check .
-pytest -m 'not live' -q
 python -m pip check
 ```
 
-Tests cover shared-state bounds, structured output validation, source provenance and duplicates, per-source evidence alignment, SDK schema compatibility, citation validation, successful publication, rejection, the actual revision edge, limits 0/1/3, post-edit and SEO rejection, change/resume, invalid approval, Markdown/JSON export, missing configuration, refused/incomplete responses, rate limits, safe API failure handling, durable checkpoint restoration, streamed events, and UI rendering. Synthetic fixtures exist only in tests; the app always constructs the real backend.
+**Local result: 114 passed, 1 paid test deselected.** Coverage includes real graph transitions, forced factual failures, revision limits, post-edit and SEO rejection, citation provenance, constrained patches, short-section repair, editor length protection, approval/rejection/changes, SQLite restoration, safe diagnostics, structured SDK boundaries, and Streamlit rendering. Test fixtures never provide production articles or screenshot data.
 
-Opt-in real service validation (incurs API usage):
+[GitHub Actions](.github/workflows/ci.yml) runs lint, format, and offline tests on Python **3.11 and 3.14** for pushes and pull requests. The current workflow status is linked by the badge. The opt-in `RUN_LIVE_TESTS=1 python -m pytest -m live -q` calls paid services and rejects its verified draft rather than approving it. Targeted real QA and its failed runs are documented separately in [LIVE_VALIDATION.md](docs/LIVE_VALIDATION.md).
 
-```bash
-RUN_LIVE_TESTS=1 pytest -m live -q
+## Repository map
+
+```text
+app.py                          Streamlit dashboard
+.streamlit/                     Dark theme and responsive timeline styles
+src/content_studio/
+  agents/                       Six agents and shared revision helpers
+  prompts/                      Six English system prompts
+  backend.py                    Traced Responses calls and research evidence assembly
+  state.py, schemas.py          Typed shared state and output contracts
+  graph.py, runtime.py          Conditional workflow, SQLite, streaming, approval
+  validation.py, export.py      Citation/report checks and guarded Markdown/JSON export
+  config.py, tracing.py         Private configuration and confirmed trace lookup
+examples/marketing/             Real post, sources, reviews, SEO, execution, trace export
+scripts/                        Example CLI, paid QA, screenshot and trace rendering tools
+docs/screenshots/               Current app screenshots and remote trace visualization
+tests/                          Offline and opt-in real-service checks
+.github/workflows/ci.yml         Python 3.11/3.14 checks
+.env.example                    Configuration template; .env itself is never committed
 ```
-
-This requires both keys and confirms web research, full generation to approval, and a remotely uploaded trace. It automatically rejects its draft because an automated test cannot provide human approval. Use the example CLI/UI for the actual approved deliverable.
-
-GitHub Actions runs lint, format, and offline tests on pushes and pull requests with Python 3.11 and 3.14. Both Python-version jobs passed after the dependency fix ([verified run](https://github.com/02ionova/Content-Studio/actions/runs/50534008787)); later milestones rerun the same checks. Follow the [CI workflow](https://github.com/02ionova/Content-Studio/actions/workflows/ci.yml) for remote execution status. No secrets are needed for CI.
-
-## Troubleshooting failed runs
-
-Repeated `misaligned_evidence` failures in the original implementation were caused by a
-fragile second model call that had to recopy evidence exactly and preserve source associations.
-Research now assembles the corpus directly from provider citation annotations, with no second
-extraction call. Regression tests cover exact evidence, source association, URL deduplication,
-source limits, invalid offsets/URLs, and continuation through the real graph to human approval
-using synthetic provider responses. Real paid generation has also reached the human-approval
-gate; see the live-validation report for observed successes and rejected drafts.
-
-A failed stage now shows a specific, safe diagnostic in the dashboard and in the run's
-`artifacts/<run-id>/execution.json`. Research validation failures include a stable code:
-`missing_citations`, `uncited_url`, `misaligned_evidence`, `inexact_evidence`, or
-`source_limit`. These checks reject insufficient or mismatched evidence; they do not publish
-an article. Start a new run after adjusting the topic or settings.
-
-For opt-in paid QA with a persistent spend ledger, run:
-
-```bash
-python scripts/verify_live.py --name marketing-check
-```
-
-This QA-only harness is limited to the documented `gpt-5.4-mini` rates and standard service tier.
-It reserves a conservative request maximum before each call, counts unknown failed calls at
-that maximum, and limits its shared ledger to $6 for OpenAI, leaving $1 of the authorized $7
-allowance for margin. Do not delete the ledger or run concurrent instances to continue this
-same budget. It does not impose a dollar limit on ordinary UI or example-script runs.
-
-`output_limit` means the response reached `MAX_OUTPUT_TOKENS`; reduce the scope or increase
-that setting. Authentication, permission, quota, rate-limit, connection, timeout, and schema
-validation failures have separate guidance. Provider payloads and arbitrary exception text
-are excluded from saved diagnostics. Unknown errors retain a generic message.
-
-Restart Streamlit after configuration or code changes. Existing failed checkpoints retain
-their original messages; restoring one does not rerun research. New diagnostics require a
-new generation. A missing confirmed LangSmith URL is a separate observability issue and
-does not identify the cause of an agent failure.
-
-## Known limitations
-
-- Real generation has been exercised, but quality is not guaranteed for every topic. A full article trace is confirmed on AWS LangSmith. The latest 1000-word marketing QA reached human approval with 903 body words and SEO after two revisions; the human-approved example deliverable is still incomplete.
-- Factual review is LLM-based and grounded in cited search synthesis, not an independent full-text evidence retrieval system. A valid URL does not prove a claim; reviewers can still miss errors or accept weak evidence. Human source inspection remains necessary.
-- Writer and reviewer can share a model and have correlated errors. Use the role override for a stronger reviewer where appropriate.
-- All revisions are bounded, so strict factual/length validation can end in an unpublished draft. Source retrieval is not automatically repeated after initial research; narrow the topic and start a new run if evidence is inadequate.
-- Local factual patches preserve surrounding text. Broad human, citation, length, or coverage feedback still triggers section rewriting; editing may restructure the article.
-- SQLite and local artifacts suit a single trusted workstation. There is no multi-user authentication, external CMS, distributed job queue, or public deployment hardening.
-- A browser disconnect cannot guarantee cancellation of in-flight API calls. Restore the Run ID and inspect its checkpoint; an interrupted in-progress non-approval run may require starting a new run.
-- Atomic file replacement protects individual artifacts, not a transaction across all files. Keep output/checkpoint directories writable.
-- A tracing-only LangSmith key or a provider outage can prevent automatic URL confirmation even if some spans uploaded. Never treat an unconfirmed trace ID as delivered evidence.
 
 ## Retrospective
 
-What worked: isolating the SDK behind an injectable interface made the actual graph testable without API credentials. Real interrupts and file-backed checkpoints passed approval restoration tests. Separate checks after editing and SEO exposed additional publication paths that needed verification. A Chromium run confirmed the real homepage rendered.
+**What worked:** typed agent contracts and an injectable backend made conditional graph behavior testable. SQLite preserved real approval interrupts. Separate post-edit and SEO reviews caught publication paths that a single initial review would miss. Real browser checks confirmed checkpoint restoration, downloads, and responsive layouts.
 
-What did not work initially: nested Pydantic outputs failed serialization with the installed checkpoint stack. Converting node updates to JSON-compatible data, then validating on entry, resolved the issue without enabling pickle. Streamlit's test runner resolved relative paths from the test file and initially timed out during first-time UI imports; absolute script paths and an explicit timeout fixed those test harness failures.
+**What failed and changed:** asking a second model call to recopy evidence caused brittle exact-match failures; research now copies provider-cited paragraphs directly. Early reviews rejected neutral metadata and invented excerpts; factual/non-factual distinctions and one bounded report retry reduced unnecessary rewrites. Authors undershot word budgets, editors shortened drafts, and repeated editing undid local corrections; measured section bounds, length protection, and retained edits address those cases. A wrong LangSmith region caused HTTP 403; the configured AWS endpoint now provides confirmed full traces. JSON-compatible checkpoint updates and a supported strict output schema resolved serialization/API contract failures.
 
-A final schema review found that Pydantic’s `HttpUrl` emits a `uri` format not accepted by OpenAI’s documented structured-output subset. An explicit supported JSON schema now preserves local URL validation, with a test against the SDK’s actual strict-schema conversion.
+The latest real 1000-word run reached approval after two corrections, while earlier probes still ended unpublished. Those failures are retained in the validation report. A later electric-versus-diesel UI run also exhausted its budget on an invalid excerpt and an unsupported inference; it is not counted as a successful test. Passing tests and one successful article do not guarantee source accuracy or success for every topic.
 
-The first GitHub Actions run found that the Python 3.14 NumPy pin was incompatible with Python 3.11. Interpreter-specific NumPy and pandas constraints let the resolver choose compatible versions for the older interpreter.
+## Limitations and next steps
 
-The official model documentation also identified the initial older mini-model candidate as deprecated, so the default was changed to a supported model with the required features. Credentials were unavailable in the original implementation phase. Subsequent paid QA exposed brittle evidence extraction, non-factual metadata rejection, and unnecessary rewriting during corrections. Those paths were repaired and exercised; the later AWS region correction restored LangSmith access and confirmed a test trace.
+Evidence is cited web-search synthesis rather than independently fetched complete pages. LLM reviewers may miss errors, and shared models can have correlated mistakes. Human source inspection remains necessary. The app is for a trusted local user: SQLite and file exports are not a public multi-user publishing service. Provider outages, narrow evidence, or exhausted correction budgets can end with an unpublished draft. No CMS integration or automatic public posting is included.
 
-Lesson learned: approval, source provenance, editor changes, and metadata need explicit invariants and test coverage; a polished draft and a local execution log do not establish factual accuracy or remote observability.
+Future work: independent full-page retrieval, stronger claim-to-passage alignment, retrieval refresh, a separately configured reviewer model, visible cost tracking, and authenticated background execution for shared hosting.
 
-## Future improvements
+## Assignment checklist
 
-Add evidence-level full-page retrieval with source integrity controls, an independent reviewer model, claim-to-passage alignment, retrieval refresh for unsupported claims, paragraph-level change selection, token/cost dashboards, and an authenticated deployment with a durable background worker. Keep the local workflow simple until those requirements exist.
+| Requirement from Homework 4 | Implementation and evidence |
+|---|---|
+| Researcher, Outliner, Writer, Fact-checker, Editor, SEO | Six [agents](src/content_studio/agents) and dedicated [prompts](src/content_studio/prompts) |
+| LangGraph or n8n, with justification | [LangGraph workflow](src/content_studio/graph.py); architecture and rationale above |
+| Shared corpus, outline, draft, notes, final post | [Typed state](src/content_studio/state.py), SQLite, and JSON exports |
+| Full-pipeline LangSmith/Langfuse observability | Confirmed [remote trace](examples/marketing/trace_evidence.json), 123-span export and screenshot above |
+| Fact-checker can return work to Writer | Real conditional edge, two observed corrections in [execution.json](examples/marketing/execution.json), regression tests |
+| Markdown blog post with inline source citations | Actual [generated post](examples/marketing/unpublished.md) and its five-source research corpus |
+| Human approval before publishing — bonus | Durable interrupt, approve/reject/changes, verified-and-approved export guard |
+| Git repository with pipeline and prompts | Source, prompts, tests, and incremental commit history |
+| One produced example post and its run trace | Committed [marketing example](examples/marketing) and matching trace IDs |
+| README diagram, role/model choices, retrospective | Included above, with actual interface screenshots and reproduction commands |
 
-## Assignment compliance checklist
-
-| Requirement | Implementation | Evidence / status |
-|---|---|---|
-| Six dedicated agents and English prompts | `agents/`, `prompts/` | Prompt and graph tests pass |
-| Real OpenAI research, no fake sources | `backend.py` Responses `web_search` and annotation allowlist | Source boundary tests and real research runs pass |
-| Credible source metadata and corpus | `Source`, `ResearchCorpus`; Research view | Real corpus captured during local QA |
-| Structured outline and source associations | Outliner and `Outline` | Known-ID validation and pipeline tests |
-| Section writing, feedback, revision history | Writer and `Revision` | Revision and human-feedback tests |
-| Claim extraction/classification and citation checks | Fact-checker and `validation.py` | Deterministic rejection/citation tests |
-| Real conditional Writer revision edge | `graph.py::after_review` | Forced-failure test observes Writer twice |
-| Maximum revisions and safe termination | Shared counter and terminal routing | Tests at limits 0, 1, 3 |
-| Editing and post-edit factual validation | Editor → `final_validation` | Editor rejection test |
-| SEO title, description, slug, keywords, tags | SEO and `SEOMetadata` | Schema, generation, and SEO rejection tests |
-| Typed shared state | `PipelineState` and nested Pydantic models | State validation tests |
-| Checkpointing and error handling | SQLite `Studio`; guarded agents | Restore, timeout, rate-limit, incomplete-response tests |
-| Human approval bonus | LangGraph interrupt and validated resume | Approval, rejection, invalid input, changes/resumption tests |
-| Functional GUI with statuses and all views | `app.py` | App tests and actual homepage screenshot |
-| Markdown and JSON exports | `export.py` and Exports view | Publish/export guard tests |
-| LangSmith including direct SDK calls | `tracing.py`, `wrap_openai`, traced graph/operations | Implemented; remote upload not yet verified |
-| Real complete example and actual trace | `scripts/run_example.py`, destination `examples/` | Verified 903-word QA article, SEO and confirmed full trace exist locally; human-approved example remains outstanding |
-| Real screenshots | Homepage and local QA browser captures | Six generated views captured locally; LangSmith trace unavailable |
-| Configuration, limits, retries, secret exclusions | `config.py`, `.env.example`, `.gitignore` | Configuration and API error tests |
-| Pytest, Ruff, GitHub Actions | `tests/`, `ci.yml` | Local 114 pass/1 live deselected; historical remote CI linked above |
-| README, diagrams, choices, retrospective | This document | Complete with explicit evidence limitations |
-| Incremental Git commits and pushes | Repository history | Milestones pushed to `main`; existing history preserved |
-
-**The definition of done is not fully met until the real article, confirmed LangSmith trace, and remaining live screenshots are added.** Capture the full article trace on the corrected AWS endpoint, review and approve an actual example, and add its permitted evidence artifacts.
+The mandatory generated-example and trace materials are supplied. Publication remains deliberately pending at the implemented human approval gate; no human decision has been fabricated.

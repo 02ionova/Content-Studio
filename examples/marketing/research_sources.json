@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Helping your teams think of AI as something they can embed from start to finish will prepare them for a future where AI agents can complete entire projects on their behalf.",
+      "url": "https://cdn.openai.com/business-guides-and-resources/identifying-and-scaling-ai-use-cases.pdf?trk=public_post_comment-text&utm_source=openai#page=30",
+      "evidence": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel: researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance so founders spend less time on admin and more time on growth. OpenAI’s small-business materials explicitly frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for tasks including marketing materials, customer communication, and business growth activities. ([cdn.openai.com](https://cdn.openai.com/business-guides-and-resources/identifying-and-scaling-ai-use-cases.pdf?trk=public_post_comment-text&utm_source=openai#page=30))",
+      "published_at": null
+    },
+    {
+      "id": "S2",
+      "title": "Introducing Google Ask Advisor for marketers",
+      "url": "https://blog.google/products/ads-commerce/ask-advisor/?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai",
+      "evidence": "A practical benefit is speed from idea to execution. Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps. That is the kind of “always-on collaborator” entrepreneurs can use to launch faster and make better decisions without having to stitch together multiple tools manually. ([blog.google](https://blog.google/products/ads-commerce/ask-advisor/?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))",
+      "published_at": null
+    },
+    {
+      "id": "S3",
+      "title": "Introducing the ChatGPT for small business program | OpenAI",
+      "url": "https://openai.com/index/introducing-chatgpt-small-business-program/?trk=public_post_comment-text&utm_source=openai",
+      "evidence": "AI agents can also support content and creative production. OpenAI’s small-business program highlights workflows across accounting, marketing, ecommerce, and more, and its entrepreneur report notes that small-business users interact heavily with AI agents on marketing-related tasks. For an entrepreneur, that means an agent can draft social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adapt the tone to different audiences or offers. ([openai.com](https://openai.com/index/introducing-chatgpt-small-business-program/?trk=public_post_comment-text&utm_source=openai))",
+      "published_at": null
+    },
+    {
+      "id": "S4",
+      "title": "Frontier Builders | OpenAI",
+      "url": "https://openai.com/index/frontier-builders/?utm_source=openai",
+      "evidence": "Another strong use case is prospecting and customer research. OpenAI’s Clay case study describes AI agents that research markets, analyze signals, and generate outreach strategies in real time, shortening the distance between idea and execution. For entrepreneurs, that can translate into finding target accounts, enriching lead data, spotting buying signals, and creating personalized outreach at a scale that would be hard to do manually. ([openai.com](https://openai.com/index/frontier-builders/?utm_source=openai))",
+      "published_at": null
+    },
+    {
+      "id": "S5",
+      "title": "How Intentful uses dots to make more time for growth | OpenAI",
+      "url": "https://openai.com/business/customer-stories/intentful-dots/?utm_source=openai",
+      "evidence": "The main caveat is that AI agents are best treated as copilots, not autopilots. OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which is important in marketing because brand voice, claims, compliance, and customer trust still need human review. ([openai.com](https://openai.com/business/customer-stories/intentful-dots/?utm_source=openai))",
+      "published_at": null
+    }
+  ],
+  "notes": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel: researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance so founders spend less time on admin and more time on growth. OpenAI’s small-business materials explicitly frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for tasks including marketing materials, customer communication, and business growth activities. ([cdn.openai.com](https://cdn.openai.com/business-guides-and-resources/identifying-and-scaling-ai-use-cases.pdf?trk=public_post_comment-text&utm_source=openai#page=30))\n\nA practical benefit is speed from idea to execution. Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps. That is the kind of “always-on collaborator” entrepreneurs can use to launch faster and make better decisions without having to stitch together multiple tools manually. ([blog.google](https://blog.google/products/ads-commerce/ask-advisor/?trk=article-ssr-frontend-pulse_little-text-block&utm_source=openai))\n\nAI agents can also support content and creative production. OpenAI’s small-business program highlights workflows across accounting, marketing, ecommerce, and more, and its entrepreneur report notes that small-business users interact heavily with AI agents on marketing-related tasks. For an entrepreneur, that means an agent can draft social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adapt the tone to different audiences or offers. ([openai.com](https://openai.com/index/introducing-chatgpt-small-business-program/?trk=public_post_comment-text&utm_source=openai))\n\nAnother strong use case is prospecting and customer research. OpenAI’s Clay case study describes AI agents that research markets, analyze signals, and generate outreach strategies in real time, shortening the distance between idea and execution. For entrepreneurs, that can translate into finding target accounts, enriching lead data, spotting buying signals, and creating personalized outreach at a scale that would be hard to do manually. ([openai.com](https://openai.com/index/frontier-builders/?utm_source=openai))\n\nThe main caveat is that AI agents are best treated as copilots, not autopilots. OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which is important in marketing because brand voice, claims, compliance, and customer trust still need human review. ([openai.com](https://openai.com/business/customer-stories/intentful-dots/?utm_source=openai))\n\nIf you want, I can turn this into a short entrepreneur-friendly outline, a blog post, or a list of concrete AI-agent marketing workflows by stage: awareness, lead generation, conversion, and retention."
+}

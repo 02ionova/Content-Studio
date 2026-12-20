@@ -1,0 +1,966 @@
+{
+  "verification_status": "verified",
+  "reports": [
+    {
+      "claims": [
+        {
+          "claim": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, from researching prospects to drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1’s evidence explicitly says AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, including researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business materials frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "This matches S1’s evidence, which states that OpenAI’s small-business materials frame AI as useful across marketing workflows and that entrepreneurship-focused reports mention marketing materials, customer communication, and business growth activities.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is not that an agent replaces judgment, but that it can handle recurring work that often slows down early marketing execution.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "partially_supported",
+          "explanation": "S1 supports the idea that AI can reduce time spent on admin and growth-related tasks, but it does not establish the specific contrast that the agent does not replace judgment or that it slows down early marketing execution.",
+          "correction": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks."
+        },
+        {
+          "claim": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time, which points to a workflow where a founder can move from raw information to a more targeted plan without doing every step manually.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "partially_supported",
+          "explanation": "S4 supports the first clause about researching markets, analyzing signals, and generating outreach strategies in real time. The added implication that a founder can move from raw information to a more targeted plan without doing every step manually is a reasonable paraphrase but extends beyond the evidence’s wording.",
+          "correction": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time."
+        },
+        {
+          "claim": "OpenAI’s small-business program highlights workflows across marketing, ecommerce, accounting, and other functions, and its entrepreneur report says small-business users interact heavily with AI agents on marketing-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 directly states that the small-business program highlights workflows across accounting, marketing, ecommerce, and more, and that small-business users interact heavily with AI agents on marketing-related tasks.",
+          "correction": ""
+        },
+        {
+          "claim": "In practice, that can mean an agent drafts social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adjusts the tone for different audiences or offers.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3’s evidence explicitly lists these content types and says the agent can adapt tone to different audiences or offers.",
+          "correction": ""
+        },
+        {
+          "claim": "Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 explicitly says the Ask Advisor example can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center and combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents are best treated as copilots, not autopilots.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 directly states this characterization.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which matters in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 supports both the general guidance about delegating tasks while staying in control and the reason marketing needs human review: brand voice, claims, compliance, and customer trust.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the point is not to hand over marketing entirely, but to reduce admin work so more attention stays on growth decisions.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 supports the idea that AI reduces admin work and frees time for growth, which matches this statement.",
+          "correction": ""
+        }
+      ],
+      "coverage_complete": false,
+      "review_notes": [
+        "Several sentences are advisory or evaluative rather than factual, so they were omitted from claims. A few factual claims in the draft slightly overextended the cited evidence; these were marked partially supported where needed.",
+        "The text contains some repeated factual ideas across sections. Only unique factual assertions were checked once here, per instructions."
+      ],
+      "validation_errors": [],
+      "passed": false
+    },
+    {
+      "claims": [
+        {
+          "claim": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, from researching prospects to drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "This matches the research evidence for S1, which says AI agents can help entrepreneurs in marketing by handling repeatable work such as researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business materials frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 evidence explicitly says OpenAI’s small-business materials frame AI as useful across marketing workflows and that entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 evidence directly states that AI agents can handle repeatable work and let founders spend less time on admin and more time on growth.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents can support prospecting and customer research by helping entrepreneurs analyze signals and shape outreach strategies.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 evidence says AI agents can research markets, analyze signals, and generate outreach strategies in real time, which supports this paraphrase.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "This is directly stated in the S4 evidence.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, that can be useful when the work involves identifying target accounts, enriching lead data, spotting buying signals, or preparing personalized outreach.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 evidence says entrepreneurs can use this for finding target accounts, enriching lead data, spotting buying signals, and creating personalized outreach at scale.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents can also help with content and campaign production.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 evidence explicitly says AI agents can support content and creative production.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business program highlights workflows across marketing, ecommerce, accounting, and other functions, and its entrepreneur report says small-business users interact heavily with AI agents on marketing-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "This is directly supported by S3 evidence.",
+          "correction": ""
+        },
+        {
+          "claim": "For an entrepreneur, that means an agent can draft social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adapt the tone to different audiences or offers.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 evidence lists those exact content types and says the agent can adapt tone to different audiences or offers.",
+          "correction": ""
+        },
+        {
+          "claim": "Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 evidence directly describes Ask Advisor in those terms.",
+          "correction": ""
+        },
+        {
+          "claim": "After launch, an agent can help summarize performance signals and organize them into a plain-language review of what appears to be working.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 evidence says the agent can combine Ads and Analytics data to explain what worked and recommend next steps, which supports this paraphrase.",
+          "correction": ""
+        },
+        {
+          "claim": "Used together, these examples show how agents can assist across three common marketing stages: research, content creation, and campaign review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The cited sources collectively cover research/prospecting, content production, and campaign analysis/review, so this synthesis is supported.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents are best treated as copilots, not autopilots.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 evidence states this directly.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which matters in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 evidence directly supports this statement.",
+          "correction": ""
+        },
+        {
+          "claim": "A practical way to begin is to start with one repeatable marketing workflow and let an AI agent handle routine parts such as gathering information, drafting first versions, or organizing follow-up.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 evidence supports this as a paraphrase of AI agents handling repeatable work such as researching prospects, drafting assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        }
+      ],
+      "coverage_complete": true,
+      "review_notes": [
+        "The article contains several recommendation-style sentences (for example, 'Consider starting...' and similar guidance). These are advisory rather than factual claims and were omitted appropriately.",
+        "No major unsupported factual claims were found in the prose; the assertions are largely aligned with the supplied research evidence."
+      ],
+      "validation_errors": [],
+      "passed": true
+    },
+    {
+      "claims": [
+        {
+          "claim": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, from researching prospects to drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The research corpus explicitly says AI agents can help entrepreneurs in marketing with repeatable work such as researching prospects, drafting assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business materials frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "Source S1 directly states that OpenAI’s small-business materials frame AI as useful across marketing workflows and that entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 explicitly says founders spend less time on admin and more time on growth because AI agents can take over repeatable work.",
+          "correction": ""
+        },
+        {
+          "claim": "That makes agents relevant not as a vague future concept, but as workflow helpers that can support everyday marketing work already familiar to small teams.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "partially_supported",
+          "explanation": "S1 supports the idea that agents can help with current marketing workflows, but it does not establish the contrast with a \"vague future concept\" or that the work is \"already familiar to small teams.\"",
+          "correction": "That makes agents relevant as workflow helpers that can support everyday marketing work."
+        },
+        {
+          "claim": "One way to think about them is as a layer between raw input and finished output: they can gather information, produce first drafts, and organize the pieces that marketing teams need before review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The sources support information gathering, first-draft generation, organization, and workflow assistance before human review.",
+          "correction": ""
+        },
+        {
+          "claim": "In practice, that means an entrepreneur could use an agent to help with tasks such as prospect research, message drafting, campaign preparation, and basic performance summaries, while still deciding what should be published or changed.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "These task examples align with the cited materials, and S5 supports keeping human control over what goes out.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents can support prospecting and customer research by helping entrepreneurs analyze signals and shape outreach strategies.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 explicitly describes agents that research markets, analyze signals, and generate outreach strategies.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "This is directly stated in S4.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, that can be useful when the work involves identifying target accounts, enriching lead data, spotting buying signals, or preparing personalized outreach.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 specifically mentions finding target accounts, enriching lead data, spotting buying signals, and creating personalized outreach.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents can also help with content and campaign production.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 explicitly says AI agents can support content and creative production.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business program highlights workflows across marketing, ecommerce, accounting, and other functions, and its entrepreneur report says small-business users interact heavily with AI agents on marketing-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 directly supports both the workflow scope and the heavy interaction with marketing-related tasks.",
+          "correction": ""
+        },
+        {
+          "claim": "For an entrepreneur, that means an agent can draft social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adapt the tone to different audiences or offers.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 explicitly lists these drafting tasks and tone adaptation across audiences or offers.",
+          "correction": ""
+        },
+        {
+          "claim": "A related use case is campaign setup and review.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 describes campaign launch and review workflows using Ask Advisor.",
+          "correction": ""
+        },
+        {
+          "claim": "Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 states that Ask Advisor can turn a marketer’s request into an ad campaign, pull product details from Merchant Center, and combine Ads and Analytics data to explain what worked and recommend next steps.",
+          "correction": ""
+        },
+        {
+          "claim": "That suggests a workflow where an entrepreneur can move from a campaign request to a launch sequence with less manual stitching between tools.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 says the tool helps entrepreneurs launch faster and avoid manually stitching together multiple tools.",
+          "correction": ""
+        },
+        {
+          "claim": "After launch, an agent can help summarize performance signals and organize them into a plain-language review of what appears to be working.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 supports summarizing performance signals and explaining what worked in plain language.",
+          "correction": ""
+        },
+        {
+          "claim": "Used together, these examples show how agents can assist across three common marketing stages: research, content creation, and campaign review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The cited examples collectively cover research, content creation, and campaign review.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which matters in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 directly states that founders should delegate real tasks but stay in control of what goes out, and that brand voice, claims, compliance, and customer trust still need human review.",
+          "correction": ""
+        },
+        {
+          "claim": "In practical terms, an agent can help prepare drafts, research, and routine follow-up, but a person should still check the final copy before it is published or sent.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 supports human review of outputs and delegation of real tasks like drafts and research.",
+          "correction": ""
+        },
+        {
+          "claim": "For example, an entrepreneur can let the agent assemble marketing materials or suggest responses, while the founder approves the message, tone, and any customer-facing claims.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "partially_supported",
+          "explanation": "S5 supports the general need for founders to stay in control and review claims, but it does not specifically mention assembling marketing materials or suggesting responses.",
+          "correction": "For example, an entrepreneur can let the agent help assemble marketing materials or suggest responses, while the founder approves the message, tone, and any customer-facing claims."
+        },
+        {
+          "claim": "That approach fits the source guidance that AI can be useful in marketing workflows, while still remaining under human oversight.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S1 supports usefulness in marketing workflows, and S5 supports human oversight.",
+          "correction": ""
+        },
+        {
+          "claim": "This is especially important when the work could affect brand trust, because the source material specifically flags brand voice, claims, compliance, and customer trust as areas that need review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 explicitly identifies brand voice, claims, compliance, and customer trust as areas needing human review.",
+          "correction": ""
+        },
+        {
+          "claim": "That keeps the rollout narrow and makes it easier to preserve brand voice, claims, compliance, and customer trust.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "unsupported",
+          "explanation": "The source supports the need for human review of those areas, but it does not establish that a narrow rollout makes it easier to preserve them.",
+          "correction": "That keeps the rollout narrow and helps preserve brand voice, claims, compliance, and customer trust."
+        }
+      ],
+      "coverage_complete": true,
+      "review_notes": [
+        "The claim about agents being \"not as a vague future concept\" adds a contrast not established in the cited sources.",
+        "The example about the founder approving the message, tone, and any customer-facing claims is broader than the source language, so it should be softened or attributed as an example rather than presented as directly sourced fact.",
+        "The final sentence claiming a narrow rollout \"makes it easier\" to preserve brand voice, claims, compliance, and customer trust is not supported by the corpus and should be rewritten as a recommendation or removed."
+      ],
+      "validation_errors": [],
+      "passed": false
+    },
+    {
+      "claims": [
+        {
+          "claim": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, from researching prospects to drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 explicitly says AI agents can help entrepreneurs in marketing by handling repeatable work across the funnel, including researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business materials frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "This is directly reflected in S1, which says OpenAI’s small-business materials frame AI as useful across marketing workflows and that entrepreneurship-focused reports mention marketing materials, customer communication, and business growth activities.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 states that these uses let founders spend less time on admin and more time on growth, which supports the claim that AI can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "correction": ""
+        },
+        {
+          "claim": "That makes agents relevant as workflow helpers that can support everyday marketing work.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "This follows from S1’s description of agents handling repeatable marketing work and supporting marketing workflows.",
+          "correction": ""
+        },
+        {
+          "claim": "they can gather information, produce first drafts, and organize the pieces that marketing teams need before review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The corpus supports that agents can research, draft, and organize work across marketing tasks; this is a faithful paraphrase of the described capabilities.",
+          "correction": ""
+        },
+        {
+          "claim": "In practice, that means an entrepreneur could use an agent to help with tasks such as prospect research, message drafting, campaign preparation, and basic performance summaries, while still deciding what should be published or changed.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "The cited sources support the underlying tasks—research, drafting, campaign setup, and performance summarization—and S5 supports keeping human control over what goes out.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents can support prospecting and customer research by helping entrepreneurs analyze signals and shape outreach strategies.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 describes agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "This matches the evidence in S4 nearly verbatim.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, that can be useful when the work involves identifying target accounts, enriching lead data, spotting buying signals, or preparing personalized outreach.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 explicitly states that the use case can translate into finding target accounts, enriching lead data, spotting buying signals, and creating personalized outreach.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business program highlights workflows across marketing, ecommerce, accounting, and other functions, and its entrepreneur report says small-business users interact heavily with AI agents on marketing-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 directly supports both the multi-function workflow claim and the statement that small-business users interact heavily with AI agents on marketing-related tasks.",
+          "correction": ""
+        },
+        {
+          "claim": "For an entrepreneur, that means an agent can draft social posts, landing-page copy, email sequences, ad variations, and FAQ responses, then adapt the tone to different audiences or offers.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 explicitly lists those drafting tasks and tone adaptation as examples of what an agent can do.",
+          "correction": ""
+        },
+        {
+          "claim": "Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 states that Ask Advisor can turn a marketer’s request into an ad campaign using Merchant Center data and combine Ads and Analytics data to explain performance and recommend next steps.",
+          "correction": ""
+        },
+        {
+          "claim": "That suggests a workflow where an entrepreneur can move from a campaign request to a launch sequence with less manual stitching between tools.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 says the tool reduces the need to stitch multiple tools together manually and speeds idea-to-execution, which supports this paraphrase.",
+          "correction": ""
+        },
+        {
+          "claim": "After launch, an agent can help summarize performance signals and organize them into a plain-language review of what appears to be working.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 supports that the agent can explain what worked and recommend next steps, which corresponds to summarizing performance signals in plain language.",
+          "correction": ""
+        },
+        {
+          "claim": "Used together, these examples show how agents can assist across three common marketing stages: research, content creation, and campaign review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The cited sources cover research/prospecting, content creation, and campaign review, so the three-stage summary is supported.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents are best treated as copilots, not autopilots.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 explicitly says AI agents are best treated as copilots, not autopilots.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which matters in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 directly supports both the guidance about delegation and the need for human review of brand voice, claims, compliance, and customer trust.",
+          "correction": ""
+        },
+        {
+          "claim": "in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "This clause is directly supported by S5.",
+          "correction": ""
+        },
+        {
+          "claim": "That approach fits the source guidance that AI can be useful in marketing workflows, while still remaining under human oversight.",
+          "is_factual": true,
+          "source_ids": [
+            "S5",
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 supports the usefulness of AI in marketing workflows, and S5 supports the need for human oversight.",
+          "correction": ""
+        },
+        {
+          "claim": "This is especially important when the work could affect brand trust, because the source material specifically flags brand voice, claims, compliance, and customer trust as areas that need review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 explicitly names brand voice, claims, compliance, and customer trust as areas needing human review.",
+          "correction": ""
+        },
+        {
+          "claim": "A practical way to begin is to start with one repeatable marketing workflow and let an AI agent handle routine parts such as gathering information, drafting first versions, or organizing follow-up.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 supports using agents for repeatable marketing work, including researching, drafting, and summarizing/performance organization.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials also emphasize that founders should stay in control of what goes out, so the useful pattern is to delegate real tasks while keeping human review in place.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 directly supports this governance recommendation and the need for human review.",
+          "correction": ""
+        },
+        {
+          "claim": "That keeps the rollout narrow and helps preserve brand voice, claims, compliance, and customer trust.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 supports the idea that preserving brand voice, claims, compliance, and customer trust requires human review, which aligns with this sentence.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "This is a repeated factual claim already supported by S1.",
+          "correction": ""
+        }
+      ],
+      "coverage_complete": true,
+      "review_notes": [],
+      "validation_errors": [],
+      "passed": true
+    },
+    {
+      "claims": [
+        {
+          "claim": "AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, from researching prospects to drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "Source S1 explicitly says AI agents can help entrepreneurs in marketing by taking over repeatable work across the funnel, including researching prospects, drafting campaign assets, tailoring messages, launching campaigns, and summarizing performance.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business materials frame AI as useful across marketing workflows, and its entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 states that OpenAI’s small-business materials frame AI as useful across marketing workflows and that entrepreneurship-focused reports say entrepreneurs use ChatGPT for marketing materials, customer communication, and business growth activities.",
+          "correction": ""
+        },
+        {
+          "claim": "For entrepreneurs, the practical value is that it can handle recurring work and reduce time spent on admin and growth-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 says AI agents can help founders spend less time on admin and more time on growth, which supports this statement.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s Clay case study describes agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "is_factual": true,
+          "source_ids": [
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "S4 explicitly describes AI agents that research markets, analyze signals, and generate outreach strategies in real time.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s small-business program highlights workflows across marketing, ecommerce, accounting, and other functions, and its entrepreneur report says small-business users interact heavily with AI agents on marketing-related tasks.",
+          "is_factual": true,
+          "source_ids": [
+            "S3"
+          ],
+          "classification": "supported",
+          "explanation": "S3 states that the small-business program highlights workflows across accounting, marketing, ecommerce, and more, and that small-business users interact heavily with AI agents on marketing-related tasks.",
+          "correction": ""
+        },
+        {
+          "claim": "Google’s Ask Advisor example shows an agent that can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center, then combine data from Ads and Analytics to explain what worked and recommend next steps.",
+          "is_factual": true,
+          "source_ids": [
+            "S2"
+          ],
+          "classification": "supported",
+          "explanation": "S2 explicitly says Ask Advisor can turn a marketer’s request into an ad campaign by pulling product details from Merchant Center and combining data from Ads and Analytics to explain what worked and recommend next steps.",
+          "correction": ""
+        },
+        {
+          "claim": "AI agents are best treated as copilots, not autopilots.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 explicitly states that AI agents are best treated as copilots, not autopilots.",
+          "correction": ""
+        },
+        {
+          "claim": "OpenAI’s entrepreneurship materials emphasize that founders should delegate real tasks but stay in control of what goes out, which matters in marketing because brand voice, claims, compliance, and customer trust still need human review.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 directly supports both the delegation/control guidance and the specific marketing review areas of brand voice, claims, compliance, and customer trust.",
+          "correction": ""
+        },
+        {
+          "claim": "One practical way to use that kind of support is to ask for a short summary of results, then review the summary against the original goal before making changes.",
+          "is_factual": false,
+          "source_ids": [],
+          "classification": "unsupported",
+          "explanation": "This is advice rather than an externally verifiable factual assertion.",
+          "correction": ""
+        },
+        {
+          "claim": "Consider starting with one channel and one audience segment at a time.",
+          "is_factual": false,
+          "source_ids": [],
+          "classification": "unsupported",
+          "explanation": "This is a recommendation, not a factual claim.",
+          "correction": ""
+        },
+        {
+          "claim": "Consider starting with a narrow set of tasks, such as first-draft content or internal research, so the team can review outputs before they reach customers.",
+          "is_factual": false,
+          "source_ids": [],
+          "classification": "unsupported",
+          "explanation": "This is advisory guidance rather than an externally verifiable factual assertion.",
+          "correction": ""
+        },
+        {
+          "claim": "Used together, these examples show how agents can assist across three common marketing stages: research, content creation, and campaign review.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4"
+          ],
+          "classification": "supported",
+          "explanation": "The cited sources collectively cover research/prospecting, content creation, and campaign review. This is a reasonable synthesis of the cited examples.",
+          "correction": ""
+        },
+        {
+          "claim": "The result is a clearer path for founders who want to use AI where the work is repetitive and structured, without needing to redesign their entire marketing function at once.",
+          "is_factual": true,
+          "source_ids": [
+            "S1"
+          ],
+          "classification": "supported",
+          "explanation": "S1 supports the underlying idea that AI can take over repeatable work across the funnel, though the wording is more editorial. The claim remains a faithful synthesis of the source's implications.",
+          "correction": ""
+        },
+        {
+          "claim": "That keeps the rollout narrow and helps preserve brand voice, claims, compliance, and customer trust.",
+          "is_factual": true,
+          "source_ids": [
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "S5 explicitly identifies brand voice, claims, compliance, and customer trust as areas that need human review; the narrow-rollout phrasing is editorial but consistent with the source guidance.",
+          "correction": ""
+        }
+      ],
+      "coverage_complete": true,
+      "review_notes": [
+        "Several sentences are advisory rather than factual and were omitted rather than treated as unsupported claims.",
+        "The article’s source-backed claims are largely supported by the provided corpus; no major factual contradictions were found."
+      ],
+      "validation_errors": [],
+      "passed": true
+    },
+    {
+      "claims": [
+        {
+          "claim": "Learn how AI agents can help with marketing research, content drafts, campaign setup, and performance summaries while keeping human review in place.",
+          "is_factual": true,
+          "source_ids": [
+            "S1",
+            "S2",
+            "S3",
+            "S4",
+            "S5"
+          ],
+          "classification": "supported",
+          "explanation": "The research corpus supports each functional claim: marketing research and prospecting in S1 and S4, content drafts in S3, campaign setup/launching in S2, performance summaries in S1, and the need for human review in S5. The sentence is a faithful summary of those capabilities and safeguards.",
+          "correction": ""
+        }
+      ],
+      "coverage_complete": true,
+      "review_notes": [],
+      "validation_errors": [],
+      "passed": true
+    }
+  ],
+  "revision_count": 2
+}
