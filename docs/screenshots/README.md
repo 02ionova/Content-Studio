@@ -4,6 +4,8 @@
 
 Subsequent real Chromium QA captured the generated Article, Research, Outline, Fact-checking, SEO, and Exports views under the local `artifacts/live-validation/browser/` directory. Browser errors were empty, checkpoint restoration succeeded, and an unpublished Markdown download was checked. A full article LangSmith screenshot is still pending. The initial HTTP 403 was resolved by configuring the account’s AWS endpoint; a connectivity trace has been confirmed. See [live validation](../LIVE_VALIDATION.md).
 
+The current interface places the live timeline immediately above the article. Run details and notifications are under **?**; supporting tabs are inside **Research & exports**. Local desktop/mobile redesign checks are in `artifacts/design-review/`.
+
 After configuring the two API keys, start the app, generate an article, and note its Run ID. While agents run, capture `pipeline-running.png`. At the approval pause, run:
 
 ```bash

@@ -189,19 +189,19 @@ source .venv/bin/activate
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit, normally `http://localhost:8501`. The homepage can run without keys and shows actionable setup messages; generation requires both providers configured. The application is intended for a trusted local user, not unauthenticated public hosting.
+Open the local URL printed by Streamlit, normally `http://localhost:8501`. The homepage can run without keys; setup messages are available under the gray **?** button; generation requires both providers configured. The application is intended for a trusted local user, not unauthenticated public hosting.
 
 ## User guide
 
 1. Enter a focused topic. Audience, tone, word count, and revision budget have defaults.
-2. Select **Generate Article** and follow stage statuses and the execution timeline. Factual failures show the Writer → Fact-checker loop.
-3. Inspect **Research** evidence and original source links, then **Outline** and **Fact-checking**. Each review exposes claim classifications and corrections; draft versions remain expandable.
-4. Review the formatted **Article** and **SEO** metadata. “Verified” means automated checks passed against the collected corpus, not independently guaranteed truth.
+2. Select **Generate Article** and follow the eight-step timeline. The current stage glows green, including repeat visits to Writing and Fact-check. The article appears immediately below it as drafts become available.
+3. Open **Research & exports** below the article for Research, Outline, Fact-checking, SEO, and Exports. Reviews expose claim classifications and corrections; draft versions remain expandable.
+4. Read the article in the main panel and review SEO in the supporting section. The gray **?** contains run status, revision counts, unresolved issues, trace links, and the execution log. “Verified” means automated checks passed against the corpus, not independently guaranteed truth.
 5. At the approval pause, choose **Approve and publish**, **Reject article**, or enter written feedback and **Request changes**. Changes resume the graph and trigger factual checks again.
 6. Download the approved Markdown or an explicitly unpublished draft, SEO JSON, research corpus, and fact report from **Exports**.
-7. Save the Run ID from the sidebar. After a restart, paste it into **Restore a saved run** to recover the SQLite checkpoint and approval controls.
+7. Save the Run ID from **?** or **Saved runs** in the sidebar. After a restart, open **Saved runs** and restore that ID to recover the SQLite checkpoint and approval controls.
 
-An exhausted revision budget blocks publication of unresolved factual issues. Requesting changes after the budget is exhausted saves an unpublished draft. Rejection never produces an approved artifact.
+The revision budget counts article correction rounds across factual, length, SEO, and human feedback; it is not an API-request or dollar limit. An exhausted revision budget blocks publication of unresolved factual issues. Requesting changes after the budget is exhausted saves an unpublished draft. Rejection never produces an approved artifact.
 
 ## Example execution
 
@@ -255,7 +255,7 @@ Research URLs must appear in real search citation annotations. The application c
 
 `after_review` is a real conditional LangGraph edge. On failure it routes to `writer` only while `revision_count < max_revisions`; otherwise it saves an unverified draft. Each Writer re-entry increments the shared budget. Human changes, edited-article failures, and SEO failures consume the same finite budget. For localized factual corrections, Writer returns indexed `SectionPatch` replacements; the application applies them only to the reviewer’s rejected excerpts and retains surrounding prose verbatim. Earlier rejected claims and corrections remain in context. Unknown or repeated patch indexes are rejected. The title is reviewed separately; unaffected sections are retained verbatim. Human requests and global citation, length, or coverage issues trigger a broader pass. History retains every Writer and Editor version.
 
-Editor output is fully fact-checked again. Body length is measured without citation URLs and headings; a deviation over 20% triggers correction through the same bounded path. SEO metadata also receives factual review before approval.
+Editor output is fully fact-checked again. Body length is measured without citation URLs and headings; a deviation over 30% triggers correction through the same bounded path. Reviewer excerpts tolerate whitespace and typographic quote differences and are mapped back to the original text for corrections; paraphrased or invented excerpts still fail. SEO metadata also receives factual review before approval.
 
 The deterministic demonstration is `tests/test_graph.py::test_actual_conditional_writer_revision`, which forces the first review to fail, observes a real Writer re-entry, and then reaches the approval interrupt. Actual bounded Writer revision loops have now been observed in paid QA; the real-example script records whether one occurs in each run.
 

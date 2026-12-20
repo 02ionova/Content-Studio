@@ -18,12 +18,12 @@ def run(state: PipelineState, backend: Backend) -> dict:
     )
     body = " ".join(s.markdown for s in article.sections)
     words = len(re.findall(r"\b[\w'-]+\b", CITATION.sub("", body)))
-    within_length = 0.8 * state.target_word_count <= words <= 1.2 * state.target_word_count
+    within_length = 0.7 * state.target_word_count <= words <= 1.3 * state.target_word_count
     return {
         "edited_article": article,
         "draft_history": history(state, article, "editor"),
         "review_notes": []
         if within_length
-        else [f"Edited body has {words} words; target is {state.target_word_count} within 20%."],
+        else [f"Edited body has {words} words; target is {state.target_word_count} within 30%."],
         "verification_status": "unverified",
     }

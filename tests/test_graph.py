@@ -51,6 +51,18 @@ def test_rejection_saves_unpublished(tmp_path):
     assert not list(tmp_path.rglob("article.md"))
 
 
+def test_relaxed_length_reaches_seo_and_approval_without_revision(tmp_path):
+    graph, config, initial = setup_graph(tmp_path, revisions=0)
+    # Synthetic editor returns about 300 words: acceptable for 415 with 30% tolerance.
+    initial.target_word_count = 415
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["__interrupt__"]
+    assert result["revision_count"] == 0
+    assert "seo: Completed" in result["events"]
+    assert result["verification_status"] == "verified"
+    assert not list(tmp_path.rglob("article.md"))
+
+
 def test_actual_conditional_writer_revision(tmp_path):
     graph, config, initial = setup_graph(tmp_path, FakeBackend(fail_reviews=1))
     result = graph.invoke(initial.model_dump(), config)

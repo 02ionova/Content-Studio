@@ -10,8 +10,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8501")
     parser.add_argument("--run-id", help="Restore a real previously generated run")
+    parser.add_argument("--output", type=Path, default=Path("docs/screenshots"))
     args = parser.parse_args()
-    output = Path("docs/screenshots")
+    output = args.output
     output.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -20,11 +21,13 @@ def main():
         page.get_by_role("heading", name="AI Content Studio", exact=True).wait_for()
         page.screenshot(path=str(output / "homepage.png"), full_page=True)
         if args.run_id:
+            page.get_by_text("Saved runs", exact=True).click()
             page.get_by_label("Run ID", exact=True).fill(args.run_id)
             page.get_by_role("button", name="Restore checkpoint").click()
-            page.get_by_role("tab", name="Article", exact=True).wait_for()
+            page.locator(".st-key-article-preview h1").wait_for()
+            page.screenshot(path=str(output / "article.png"), full_page=True)
+            page.get_by_text("Research & exports", exact=True).click()
             for tab, name in [
-                ("Article", "article"),
                 ("Research", "research"),
                 ("Outline", "outline"),
                 ("Fact-checking", "fact-checking"),

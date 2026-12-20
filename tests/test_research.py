@@ -155,3 +155,60 @@ def test_reviewer_cannot_pass_by_marking_everything_non_factual():
     checked = validate_report(report, text, corpus())
     assert not checked.passed
     assert "did not identify any factual assertions" in checked.validation_errors[0]
+
+
+@pytest.mark.parametrize("classification", ["supported", "unsupported"])
+def test_excerpt_formatting_is_tolerated_and_restored_for_patches(classification):
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.validation import validate_report
+
+    text = "Agents provide “early”\n\nreview support [S1](https://example.com/a)."
+    report = FactReport(
+        coverage_complete=True,
+        review_notes=[],
+        claims=[
+            ClaimReview(
+                claim='Agents provide "early" review support [S1](https://example.com/a).',
+                source_ids=["S1"],
+                classification=classification,
+                explanation="Test assessment",
+                correction="Remove it",
+            )
+        ],
+    )
+    checked = validate_report(report, text, corpus())
+    assert not checked.validation_errors
+    assert checked.claims[0].claim == text
+    assert checked.passed == (classification == "supported")
+    assert report.claims[0].claim != text
+
+
+@pytest.mark.parametrize(
+    "excerpt",
+    [
+        "Agents save 50% of costs.",
+        "Agents assist developers [S1](https://forged.example/).",
+    ],
+)
+def test_excerpt_tolerance_does_not_accept_changed_facts_or_urls(excerpt):
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.validation import validate_report
+
+    report = FactReport(
+        coverage_complete=True,
+        review_notes=[],
+        claims=[
+            ClaimReview(
+                claim=excerpt,
+                source_ids=["S1"],
+                classification="supported",
+                explanation="Test assessment",
+                correction="",
+            )
+        ],
+    )
+    checked = validate_report(
+        report, "Agents assist developers [S1](https://example.com/a).", corpus()
+    )
+    assert not checked.passed
+    assert checked.validation_errors
