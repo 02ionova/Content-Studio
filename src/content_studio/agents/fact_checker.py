@@ -1,3 +1,4 @@
+from content_studio.agents.common import research_context
 from content_studio.backend import Backend
 from content_studio.schemas import FactReport
 from content_studio.state import PipelineState
@@ -9,7 +10,7 @@ def review(state: PipelineState, backend: Backend, text: str, purpose: str) -> F
         "fact_checker",
         {
             "text": text,
-            "research": state.research.model_dump(mode="json"),
+            "research": research_context(state),
             "purpose": purpose,
         },
         FactReport,
@@ -29,7 +30,7 @@ def run(state: PipelineState, backend: Backend, *, final: bool = False) -> dict:
         )
     notes.extend(
         f"{c.claim}: {c.explanation} Correction: {c.correction}"
-        for c in report.claims
+        for c in report.factual_claims
         if c.classification != "supported"
     )
     return {

@@ -7,10 +7,11 @@ from typing import Protocol, TypeVar
 from langsmith import traceable
 from langsmith.wrappers import wrap_openai
 from openai import OpenAI
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from content_studio.config import Settings
-from content_studio.schemas import ResearchCorpus
+from content_studio.diagnostics import PipelineDiagnostic
+from content_studio.schemas import ResearchCorpus, Source
 from content_studio.tracing import configure_tracing
 
 T = TypeVar("T", bound=BaseModel)
@@ -34,17 +35,80 @@ def grounded_corpus(
 ):
     """Reject hallucinated URLs and evidence not present in the search synthesis."""
     if len(corpus.sources) > limit:
-        raise ValueError("Research exceeded the configured source limit")
+        raise PipelineDiagnostic("source_limit")
     for source in corpus.sources:
         if str(source.url) not in allowed:
-            raise ValueError("Research returned a URL absent from web-search citations")
+            raise PipelineDiagnostic("uncited_url")
         if passages is not None and not any(
             source.evidence in passage for passage in passages.get(str(source.url), [])
         ):
-            raise ValueError("Evidence must come from a passage citing its corresponding source")
+            raise PipelineDiagnostic("misaligned_evidence")
         if source.evidence not in text:
-            raise ValueError("Evidence must be an exact excerpt of the cited research synthesis")
+            raise PipelineDiagnostic("inexact_evidence")
     return corpus.model_copy(update={"notes": text})
+
+
+def response_failure_code(response, fallback: str) -> str:
+    details = getattr(response, "incomplete_details", None)
+    if getattr(details, "reason", None) == "max_output_tokens":
+        return "output_limit"
+    return fallback
+
+
+def corpus_from_search(data: dict, synthesis: str, limit: int) -> ResearchCorpus:
+    """Copy evidence from provider-cited paragraphs, without asking a model to rewrite it.
+
+    Search synthesis is untrusted evidence, not an original-page quotation. URLs must
+    come from citation annotations; the broader list of searched URLs is not evidence.
+    Invalid annotations are skipped rather than assigned to an unrelated passage.
+    """
+    sources = {}
+    passages = {}
+    searched = False
+    for item in data.get("output", []):
+        if item.get("type") == "web_search_call":
+            searched = True
+        if item.get("type") != "message":
+            continue
+        for content in item.get("content", []):
+            if content.get("type") != "output_text":
+                continue
+            text = content.get("text", "")
+            for annotation in content.get("annotations", []):
+                if annotation.get("type") != "url_citation":
+                    continue
+                start = annotation.get("start_index")
+                end = annotation.get("end_index")
+                if (
+                    type(start) is not int
+                    or type(end) is not int
+                    or not 0 <= start < end <= len(text)
+                ):
+                    continue
+                left = text.rfind("\n\n", 0, start)
+                right = text.find("\n\n", end)
+                passage = text[left + 2 if left >= 0 else 0 : right if right >= 0 else len(text)]
+                if passage not in synthesis:
+                    continue
+                try:
+                    source = Source(
+                        id=f"S{len(sources) + 1}",
+                        title=annotation.get("title") or annotation.get("url"),
+                        url=annotation.get("url"),
+                        evidence=passage,
+                        published_at=None,
+                    )
+                except ValidationError:
+                    # Reject malformed/private URLs and unusably short evidence.
+                    continue
+                url = str(source.url)
+                passages.setdefault(url, []).append(passage)
+                if url not in sources and len(sources) < limit:
+                    sources[url] = source
+    if not searched or len(sources) < 2:
+        raise PipelineDiagnostic("missing_citations")
+    corpus = ResearchCorpus(sources=list(sources.values()), notes=synthesis)
+    return grounded_corpus(corpus, synthesis, set(passages), limit, passages)
 
 
 class OpenAIBackend:
@@ -63,16 +127,22 @@ class OpenAIBackend:
 
     @traceable(name="Structured agent response")
     def structured(self, role: str, payload: dict, schema: type[T]) -> T:
+        model = self.settings.model_for(role)
+        options = {}
+        if role == "fact_checker" and model in {"gpt-5.4-mini", "gpt-5.4-mini-2026-03-17"}:
+            # Semantic evidence comparison needs reasoning, unlike short formatting tasks.
+            options["reasoning"] = {"effort": "low"}
         response = self.client.responses.parse(
-            model=self.settings.model_for(role),
+            model=model,
             instructions=prompt(role),
             input=json.dumps(payload, ensure_ascii=False),
             text_format=schema,
+            **options,
             max_output_tokens=self.settings.max_output_tokens,
             store=False,
         )
         if response.status != "completed" or response.output_parsed is None:
-            raise ValueError("Model refused or returned an incomplete structured response")
+            raise PipelineDiagnostic(response_failure_code(response, "structured_response"))
         return response.output_parsed
 
     @traceable(name="OpenAI web research", run_type="tool")
@@ -91,65 +161,7 @@ class OpenAIBackend:
             store=False,
         )
         if response.status != "completed":
-            raise ValueError("Research response was incomplete")
-        data = response.model_dump()
-        catalog = {}
-        passages = {}
-        searched = False
-        for item in data.get("output", []):
-            if item.get("type") == "web_search_call":
-                searched = True
-            if item.get("type") != "message":
-                continue
-            for content in item.get("content", []):
-                for annotation in content.get("annotations", []):
-                    if annotation.get("type") == "url_citation":
-                        url = annotation["url"]
-                        catalog[url] = annotation.get("title", url)
-                        text = content.get("text", "")
-                        start = annotation.get("start_index", 0)
-                        end = annotation.get("end_index", start)
-                        # Keep the paragraph associated with this specific provider citation.
-                        left = text.rfind("\n\n", 0, start)
-                        right = text.find("\n\n", end)
-                        passage = text[
-                            left + 2 if left >= 0 else 0 : right if right >= 0 else len(text)
-                        ]
-                        passages.setdefault(url, []).append(passage)
-        if not searched or len(catalog) < 2:
-            raise ValueError("Insufficient web-search evidence: need at least two cited sources")
-        # Extraction is a separate structured call: search/tool output remains untrusted data.
-        corpus = self.structured(
-            "researcher",
-            {
-                "task": "Extract a corpus from this web-search response. Use ONLY catalog "
-                "URLs. Evidence must be exact excerpts of synthesis, not invented quotations. "
-                "Use IDs S1, S2, etc. Set unknown publication dates to null.",
-                "maximum_sources": self.settings.max_sources,
-                "catalog": catalog,
-                "cited_passages": passages,
-                "synthesis": response.output_text,
-            },
-            ResearchCorpus,
-        )
-        # HttpUrl normalizes bare hosts with a trailing slash.
-        from pydantic import HttpUrl
-
-        allowed = {str(HttpUrl(url)) for url in catalog}
-        grounded = grounded_corpus(
-            corpus,
-            response.output_text,
-            allowed,
-            self.settings.max_sources,
-            {str(HttpUrl(url)): snippets for url, snippets in passages.items()},
-        )
-
-        titles = {str(HttpUrl(url)): title for url, title in catalog.items()}
-        return grounded.model_copy(
-            update={
-                "sources": [
-                    source.model_copy(update={"title": titles[str(source.url)]})
-                    for source in grounded.sources
-                ]
-            }
+            raise PipelineDiagnostic(response_failure_code(response, "research_incomplete"))
+        return corpus_from_search(
+            response.model_dump(), response.output_text, self.settings.max_sources
         )

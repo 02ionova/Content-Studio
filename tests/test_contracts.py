@@ -60,6 +60,7 @@ def test_sdk_structured_schemas_use_supported_formats():
         FactReport,
         Outline,
         ResearchCorpus,
+        SectionPatch,
     )
 
     supported_formats = {
@@ -94,6 +95,8 @@ def test_sdk_structured_schemas_use_supported_formats():
         FactReport,
         Outline,
         ResearchCorpus,
+        SectionPatch,
         SEOMetadata,
+        SectionPatch,
     ]:
         inspect(to_strict_json_schema(schema))

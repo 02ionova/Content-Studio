@@ -1,8 +1,8 @@
 # Real example evidence
 
-**Status: not generated — credentials unavailable during implementation.**
+**Status: no human-approved example published.**
 
-No OpenAI API key or LangSmith API key was available. This directory intentionally contains no fabricated article, research sources, SEO output, fact report, or trace.
+Credentials were absent during initial implementation. Subsequent paid QA generated actual drafts under the local, ignored `artifacts/live-validation/` directory, including a verified article waiting for human approval. LangSmith initially denied access because of a region mismatch; the AWS endpoint is now configured and a connectivity trace has been confirmed. This examples directory still contains no approved article or fabricated evidence. See [live validation](../docs/LIVE_VALIDATION.md).
 
 After configuring `.env`, run from the repository root:
 

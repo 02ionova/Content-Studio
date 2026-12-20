@@ -55,7 +55,7 @@ def test_search_requires_real_citations():
 
 
 def test_real_shaped_web_response_extracts_only_cited_evidence():
-    from content_studio.schemas import ResearchCorpus, Source
+    from content_studio.schemas import Source
 
     backend = backend_without_network()
     text = "Agents assist developers.\n\nDevelopers review agent outputs."
@@ -102,8 +102,54 @@ def test_real_shaped_web_response_extracts_only_cited_evidence():
             ]
         },
     )
-    backend.structured = Mock(return_value=ResearchCorpus(sources=sources, notes="test"))
+    backend.structured = Mock(side_effect=AssertionError("Evidence must not be rewritten"))
     result = backend.research("AI development", "developers")
     assert result.notes == text
     assert len(result.sources) == 2
-    assert backend.structured.call_args.args[1]["cited_passages"]
+    assert result.sources == sources
+    backend.structured.assert_not_called()
+    backend.client.responses.parse.assert_not_called()
+
+
+@pytest.mark.parametrize("phase", ["structured", "research"])
+def test_incomplete_response_identifies_output_limit(phase):
+    backend = backend_without_network()
+    response = SimpleNamespace(
+        status="incomplete",
+        output_parsed=None,
+        incomplete_details=SimpleNamespace(reason="max_output_tokens"),
+    )
+    backend.client.responses.parse.return_value = response
+    backend.client.responses.create.return_value = response
+    from content_studio.diagnostics import PipelineDiagnostic
+
+    with pytest.raises(PipelineDiagnostic, match="MAX_OUTPUT_TOKENS"):
+        if phase == "structured":
+            backend.structured("outliner", {}, Outline)
+        else:
+            backend.research("AI development", "developers")
+
+
+def test_factual_review_uses_reasoning_without_changing_other_roles():
+    from content_studio.schemas import FactReport
+
+    backend = backend_without_network()
+    backend.client.responses.parse.return_value = SimpleNamespace(
+        status="completed", output_parsed=Mock()
+    )
+    backend.structured("fact_checker", {}, FactReport)
+    assert backend.client.responses.parse.call_args.kwargs["reasoning"] == {"effort": "low"}
+    backend.structured("outliner", {}, Outline)
+    assert "reasoning" not in backend.client.responses.parse.call_args.kwargs
+
+
+def test_reasoning_option_is_not_forced_on_unknown_model_override():
+    from content_studio.schemas import FactReport
+
+    backend = backend_without_network()
+    backend.settings = Settings(_env_file=None, openai_fact_checker_model="gpt-4.1")
+    backend.client.responses.parse.return_value = SimpleNamespace(
+        status="completed", output_parsed=Mock()
+    )
+    backend.structured("fact_checker", {}, FactReport)
+    assert "reasoning" not in backend.client.responses.parse.call_args.kwargs

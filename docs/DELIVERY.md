@@ -2,6 +2,8 @@
 
 ## Delivery status
 
+**Update December 20, 2026:** subsequent credential-authorized QA generated real verified articles, exercised Chromium views/downloads, and exposed LangSmith HTTP 403. See [current live validation](LIVE_VALIDATION.md). The remaining sections record the original delivery state and should not be read as a claim that credentials are still absent.
+
 The application implementation is delivered and pushed to [02ionova/Content-Studio](https://github.com/02ionova/Content-Studio), branch **`main`**. Local checkout: `Content-Studio/` inside the supplied workspace. Existing workspace files were preserved, and the repository's original history was retained.
 
 **The assignment is not fully complete:** the actual OpenAI-generated example article, confirmed remote LangSmith trace, and screenshots of generated content remain blocked by missing provider credentials. No article, research output, API success, live revision, or remote trace was fabricated.

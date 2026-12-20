@@ -32,9 +32,12 @@ def test_confirmed_trace_links_survive_human_resumption(tmp_path, fake, monkeypa
     import json
 
     import content_studio.runtime as runtime
+    from content_studio.tracing import TraceResult
 
     monkeypatch.setattr(
-        runtime, "trace_url", lambda invocation: f"https://example.test/{invocation}"
+        runtime,
+        "lookup_trace",
+        lambda invocation: TraceResult(url=f"https://example.test/{invocation}"),
     )
     settings = Settings(
         _env_file=None,
@@ -53,3 +56,32 @@ def test_confirmed_trace_links_survive_human_resumption(tmp_path, fake, monkeypa
     manifest = json.loads((settings.artifact_dir / state.run_id / "execution.json").read_text())
     assert manifest["trace_links"] == state.trace_links
     service.close()
+
+
+def test_trace_permission_failure_does_not_change_article_approval_state(
+    tmp_path, fake, monkeypatch
+):
+    import content_studio.runtime as runtime
+    from content_studio.tracing import TraceResult
+
+    warning = "LangSmith denied access (401/403). Check workspace permissions."
+    monkeypatch.setattr(runtime, "lookup_trace", lambda invocation: TraceResult(warning=warning))
+    settings = Settings(
+        _env_file=None,
+        artifact_dir=tmp_path / "out",
+        checkpoint_path=tmp_path / "checkpoint.sqlite",
+        langsmith_tracing=True,
+        langsmith_api_key="synthetic-test-key",
+    )
+    studio = Studio(settings, fake)
+    initial = PipelineState(topic="AI development", target_word_count=300)
+    state, paused = studio.run(initial.run_id, initial=initial)
+    assert paused
+    assert state.verification_status == "verified"
+    assert state.trace_url is None
+    assert state.trace_warning == warning
+    assert not state.errors
+    restored, restored_pause = studio.snapshot(initial.run_id)
+    assert restored_pause
+    assert restored.trace_warning == warning
+    studio.close()

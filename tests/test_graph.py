@@ -160,3 +160,70 @@ def test_supported_review_cannot_bypass_forged_citations(tmp_path):
     assert result["execution_status"] == "unverified"
     assert "fact_checker: Revision required" in result["events"]
     assert not list(tmp_path.rglob("article.md"))
+
+
+def test_research_diagnostic_reaches_saved_artifacts(tmp_path):
+    import json
+    from unittest.mock import Mock
+
+    from content_studio.diagnostics import PipelineDiagnostic
+
+    backend = FakeBackend()
+    backend.research = Mock(side_effect=PipelineDiagnostic("misaligned_evidence"))
+    graph, config, initial = setup_graph(tmp_path, backend)
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["execution_status"] == "failed"
+    assert "[misaligned_evidence]" in result["errors"][0]
+    assert "corresponding source" in result["errors"][0]
+    execution = json.loads((Path(result["artifact_path"]) / "execution.json").read_text())
+    assert execution["errors"] == result["errors"]
+    assert not list(tmp_path.rglob("article.md"))
+
+
+def test_provider_citations_reach_approval_without_model_reextracting_evidence(tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from content_studio.backend import OpenAIBackend
+
+    fake = FakeBackend()
+    sources = fake.research("AI development", "developers").sources
+    text = "\n\n".join(s.evidence for s in sources)
+    data = {
+        "output": [
+            {"type": "web_search_call"},
+            {
+                "type": "message",
+                "content": [
+                    {
+                        "type": "output_text",
+                        "text": text,
+                        "annotations": [
+                            {
+                                "type": "url_citation",
+                                "url": str(s.url),
+                                "title": s.title,
+                                "start_index": text.index(s.evidence),
+                                "end_index": text.index(s.evidence) + len(s.evidence),
+                            }
+                            for s in sources
+                        ],
+                    }
+                ],
+            },
+        ]
+    }
+    backend = object.__new__(OpenAIBackend)
+    backend.settings = Settings(_env_file=None)
+    backend.client = Mock()
+    backend.client.responses.create.return_value = SimpleNamespace(
+        status="completed", output_text=text, model_dump=lambda: data
+    )
+    # The remaining agents are synthetic; FakeBackend rejects any corpus-extraction call.
+    backend.structured = fake.structured
+    graph, config, initial = setup_graph(tmp_path, backend)
+    result = graph.invoke(initial.model_dump(), config)
+    assert result["__interrupt__"]
+    assert result["verification_status"] == "verified"
+    assert result["research"]["sources"][0]["evidence"] == sources[0].evidence
+    assert not result["errors"]

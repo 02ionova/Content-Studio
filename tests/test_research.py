@@ -70,3 +70,88 @@ def test_citation_urls_can_contain_balanced_parentheses():
     research = corpus()
     research.sources[0].url = HttpUrl("https://example.com/Agent_(software)")
     assert not citation_errors("Fact [S1](https://example.com/Agent_(software)).", research)
+
+
+def test_non_factual_metadata_does_not_fail_supported_description():
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.validation import validate_report
+
+    text = "AI agents assist developers.\nslug: ai-code-review"
+    report = FactReport(
+        coverage_complete=True,
+        claims=[
+            ClaimReview(
+                claim="AI agents assist developers.",
+                source_ids=["S1"],
+                classification="supported",
+                explanation="Evidence supports it",
+                correction="",
+            ),
+            ClaimReview(
+                claim="slug: ai-code-review",
+                is_factual=False,
+                source_ids=[],
+                classification="unsupported",
+                explanation="Topical slug, not an assertion",
+                correction="",
+            ),
+        ],
+        review_notes=[],
+    )
+    checked = validate_report(report, text, corpus())
+    assert checked.passed
+    assert len(checked.factual_claims) == 1
+    assert not checked.validation_errors
+
+
+def test_unsupported_factual_claim_still_blocks_even_with_non_factual_entries():
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.validation import validate_report
+
+    text = "AI agents save 50% of costs.\nCode review"
+    report = FactReport(
+        coverage_complete=True,
+        claims=[
+            ClaimReview(
+                claim="AI agents save 50% of costs.",
+                source_ids=[],
+                classification="unsupported",
+                explanation="No evidence",
+                correction="Remove it",
+            ),
+            ClaimReview(
+                claim="Code review",
+                is_factual=False,
+                source_ids=[],
+                classification="unsupported",
+                explanation="Topic label",
+                correction="",
+            ),
+        ],
+        review_notes=[],
+    )
+    assert not validate_report(report, text, corpus()).passed
+
+
+def test_reviewer_cannot_pass_by_marking_everything_non_factual():
+    from content_studio.schemas import ClaimReview, FactReport
+    from content_studio.validation import validate_report
+
+    text = "AI agents save 50% of costs."
+    report = FactReport(
+        coverage_complete=True,
+        claims=[
+            ClaimReview(
+                claim=text,
+                is_factual=False,
+                source_ids=[],
+                classification="unsupported",
+                explanation="Not checked",
+                correction="",
+            )
+        ],
+        review_notes=[],
+    )
+    checked = validate_report(report, text, corpus())
+    assert not checked.passed
+    assert "did not identify any factual assertions" in checked.validation_errors[0]

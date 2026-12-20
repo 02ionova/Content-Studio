@@ -13,7 +13,7 @@ from content_studio.export import save_artifacts
 from content_studio.graph import build_graph
 from content_studio.schemas import ApprovalDecision
 from content_studio.state import PipelineState
-from content_studio.tracing import trace_url
+from content_studio.tracing import lookup_trace
 
 
 class Studio:
@@ -77,23 +77,22 @@ class Studio:
         state, paused = self.snapshot(thread_id)
         # A URL is shown only when LangSmith confirms the run exists remotely.
         if self.settings.langsmith_tracing and self.settings.langsmith_api_key:
-            url = trace_url(invocation_id)
-            if url:
-                self.graph.update_state(
-                    config,
-                    {
-                        "trace_url": url,
-                        "trace_id": invocation_id,
-                        "trace_links": [*state.trace_links, url],
-                    },
+            result = lookup_trace(invocation_id)
+            update = {"trace_warning": result.warning}
+            if result.url:
+                update.update(
+                    trace_url=result.url,
+                    trace_id=invocation_id,
+                    trace_links=[*state.trace_links, result.url],
                 )
-                state, paused = self.snapshot(thread_id)
-                if state.artifact_path:
-                    from pathlib import Path
+            self.graph.update_state(config, update)
+            state, paused = self.snapshot(thread_id)
+            if state.artifact_path:
+                from pathlib import Path
 
-                    save_artifacts(
-                        state,
-                        Path(state.artifact_path),
-                        approved=state.execution_status == "published",
-                    )
+                save_artifacts(
+                    state,
+                    Path(state.artifact_path),
+                    approved=state.execution_status == "published",
+                )
         return state, paused

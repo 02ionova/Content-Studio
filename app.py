@@ -203,6 +203,13 @@ if state.trace_url:
     st.link_button("Open LangSmith trace", state.trace_url)
 elif state.trace_id:
     st.caption(f"Trace ID: {state.trace_id}. A remote trace link has not been confirmed.")
+if state.trace_warning:
+    st.warning(state.trace_warning)
+if state.execution_status == "unverified" and state.revision_count >= state.max_revisions:
+    st.warning(
+        "Revision limit reached. The article remains unpublished. "
+        "Open Fact-checking to review unresolved claims and corrections."
+    )
 
 tabs = st.tabs(["Article", "Research", "Outline", "Fact-checking", "SEO", "Exports"])
 with tabs[0]:
@@ -235,7 +242,19 @@ with tabs[3]:
             f"Review {index} · {'Passed' if report.passed else 'Corrections required'}",
             expanded=index == len(state.fact_reports),
         ):
-            st.dataframe([c.model_dump() for c in report.claims], hide_index=True, width="stretch")
+            st.dataframe(
+                [
+                    c.model_dump()
+                    | {
+                        "classification": c.classification
+                        if c.is_factual
+                        else "not a factual assertion"
+                    }
+                    for c in report.claims
+                ],
+                hide_index=True,
+                width="stretch",
+            )
             for note in [*report.review_notes, *report.validation_errors]:
                 st.write(note)
     st.subheader("Review notes")

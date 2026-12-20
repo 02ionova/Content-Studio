@@ -1,6 +1,8 @@
-from content_studio.agents.common import context, history
+import re
+
+from content_studio.agents.common import context, history, rejected_claims, word_budgets
 from content_studio.backend import Backend
-from content_studio.schemas import Article, ArticleSection, ArticleTitle
+from content_studio.schemas import Article, ArticleSection, ArticleTitle, SectionPatch
 from content_studio.state import PipelineState
 
 
@@ -12,7 +14,7 @@ def sections_to_revise(state: PipelineState) -> set[int]:
     report = state.fact_reports[-1]
     if report.validation_errors or not report.coverage_complete:
         return all_sections
-    failing = [claim for claim in report.claims if claim.classification != "supported"]
+    failing = [claim for claim in report.factual_claims if claim.classification != "supported"]
     if not failing and state.review_notes:
         return all_sections
     return {
@@ -22,6 +24,44 @@ def sections_to_revise(state: PipelineState) -> set[int]:
             claim.claim in section.markdown or claim.claim in section.heading for claim in failing
         )
     }
+
+
+def can_patch_claims(state: PipelineState) -> bool:
+    if state.human_feedback or not state.fact_reports:
+        return False
+    report = state.fact_reports[-1]
+    return (
+        report.coverage_complete
+        and not report.validation_errors
+        and any(claim.classification != "supported" for claim in report.factual_claims)
+    )
+
+
+def patch_section(
+    section: ArticleSection, patch: SectionPatch, claims: list[str]
+) -> ArticleSection:
+    replacements = {}
+    for edit in patch.replacements:
+        if not 0 <= edit.claim_index < len(claims):
+            raise ValueError("Revision patch referenced an unknown rejected claim index")
+        original = claims[edit.claim_index]
+        if original in replacements:
+            raise ValueError("Revision patch must target unique rejected claim indexes")
+        replacements[original] = edit.replacement
+    # Longest first handles overlapping reviewer excerpts without corrupting offsets.
+    pattern = re.compile(
+        "|".join(re.escape(text) for text in sorted(replacements, key=len, reverse=True))
+    )
+
+    def replace(match):
+        return replacements[match.group()]
+
+    return section.model_copy(
+        update={
+            "heading": pattern.sub(replace, section.heading),
+            "markdown": pattern.sub(replace, section.markdown),
+        }
+    )
 
 
 def run(state: PipelineState, backend: Backend) -> dict:
@@ -40,15 +80,16 @@ def run(state: PipelineState, backend: Backend) -> dict:
                 "existing_title": state.draft.title,
                 "feedback": state.review_notes,
                 "human_feedback": state.human_feedback,
+                "previous_corrections": rejected_claims(state),
             },
             ArticleTitle,
         ).title
+        budgets = word_budgets(
+            [len(s.markdown.split()) for s in state.draft.sections], state.target_word_count
+        )
         targets = [
-            {
-                "heading": s.heading,
-                "target_words": state.target_word_count // len(state.draft.sections),
-            }
-            for s in state.draft.sections
+            {"heading": s.heading, "target_words": budget}
+            for s, budget in zip(state.draft.sections, budgets, strict=True)
         ]
     affected = sections_to_revise(state) if revision else set(range(len(targets)))
     for index, section in enumerate(targets):
@@ -64,9 +105,36 @@ def run(state: PipelineState, backend: Backend) -> dict:
             "existing_section": previous,
             "feedback": state.review_notes,
             "human_feedback": state.human_feedback,
+            "previous_corrections": rejected_claims(state),
             "already_written": [s.model_dump() for s in sections],
         }
-        sections.append(backend.structured("writer", payload, ArticleSection))
+        if revision and can_patch_claims(state):
+            existing = state.draft.sections[index]
+            rejected = sorted(
+                {
+                    claim.claim
+                    for claim in state.fact_reports[-1].factual_claims
+                    if claim.classification != "supported"
+                    and (claim.claim in existing.markdown or claim.claim in existing.heading)
+                }
+            )
+            patch = backend.structured(
+                "writer",
+                payload
+                | {
+                    "task": "Return a SectionPatch, not a rewritten section. Replace only the "
+                    "rejected excerpts listed below. Remove unsupported details rather "
+                    "than introduce a new factual assertion. All other prose is retained "
+                    "by the application. Keep citations valid.",
+                    "rejected_excerpts": [
+                        {"claim_index": i, "text": claim} for i, claim in enumerate(rejected)
+                    ],
+                },
+                SectionPatch,
+            )
+            sections.append(patch_section(existing, patch, rejected))
+        else:
+            sections.append(backend.structured("writer", payload, ArticleSection))
     article = Article(title=title, sections=sections)
     return {
         "draft": article,

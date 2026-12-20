@@ -6,11 +6,13 @@ from content_studio.schemas import (
     Article,
     ArticleSection,
     ArticleTitle,
+    ClaimReplacement,
     ClaimReview,
     FactReport,
     Outline,
     OutlineSection,
     ResearchCorpus,
+    SectionPatch,
     SEOMetadata,
     Source,
 )
@@ -76,6 +78,15 @@ class FakeBackend:
         section = ArticleSection(heading="Developer workflow", markdown=body)
         if schema is ArticleSection:
             return section
+        if schema is SectionPatch:
+            return SectionPatch(
+                replacements=[
+                    ClaimReplacement(
+                        claim_index=claim["claim_index"], replacement="AI agents assist developers"
+                    )
+                    for claim in payload["rejected_excerpts"]
+                ]
+            )
         if schema is Article:
             if self.editor_failure:
                 section.markdown += " Editors invented a statistic."

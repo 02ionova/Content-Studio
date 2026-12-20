@@ -30,10 +30,12 @@ def citation_errors(markdown: str, research: ResearchCorpus) -> list[str]:
 def validate_report(report: FactReport, text: str, research: ResearchCorpus) -> FactReport:
     errors = list(report.validation_errors)
     known = {s.id for s in research.sources}
+    if not report.factual_claims:
+        errors.append("Fact-checker did not identify any factual assertions to verify.")
     for claim in report.claims:
         if claim.claim not in text:
             errors.append("Fact-checker returned a claim that is not an exact excerpt of the text.")
-        if claim.classification == "supported" and not claim.source_ids:
+        if claim.is_factual and claim.classification == "supported" and not claim.source_ids:
             errors.append("A supported factual claim has no evidence source IDs.")
         if not set(claim.source_ids) <= known:
             errors.append("Fact-checker referenced an unknown source ID.")

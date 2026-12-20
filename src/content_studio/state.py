@@ -42,6 +42,7 @@ class PipelineState(BaseModel):
     errors: list[str] = Field(default_factory=list)
     trace_id: str | None = None
     trace_url: str | None = None
+    trace_warning: str | None = None
     trace_links: list[str] = Field(default_factory=list)
     artifact_path: str | None = None
 

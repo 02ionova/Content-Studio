@@ -66,6 +66,17 @@ class ArticleSection(BaseModel):
     markdown: str = Field(min_length=1)
 
 
+class ClaimReplacement(BaseModel):
+    claim_index: int = Field(
+        ge=0, description="Index of a rejected excerpt supplied by the application"
+    )
+    replacement: str = Field(description="Evidence-supported replacement, or empty to remove it")
+
+
+class SectionPatch(BaseModel):
+    replacements: list[ClaimReplacement] = Field(min_length=1, max_length=50)
+
+
 class ArticleTitle(BaseModel):
     title: str = Field(min_length=1)
 
@@ -82,6 +93,11 @@ class Article(BaseModel):
 
 class ClaimReview(BaseModel):
     claim: str = Field(min_length=1)
+    is_factual: bool = Field(
+        default=True,
+        description="True for an externally verifiable assertion, including factual implications. "
+        "False only for a neutral heading, topical metadata, or advice with no factual assertion.",
+    )
     source_ids: list[str]
     classification: Literal["supported", "partially_supported", "contradicted", "unsupported"]
     explanation: str
@@ -96,11 +112,16 @@ class FactReport(BaseModel):
     validation_errors: list[str] = Field(default_factory=list)
 
     @property
+    def factual_claims(self) -> list[ClaimReview]:
+        return [claim for claim in self.claims if claim.is_factual]
+
+    @property
     def passed(self) -> bool:
         return (
             self.coverage_complete
             and not self.validation_errors
-            and all(c.classification == "supported" for c in self.claims)
+            and bool(self.factual_claims)
+            and all(c.classification == "supported" for c in self.factual_claims)
         )
 
 

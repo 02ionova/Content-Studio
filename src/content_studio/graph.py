@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 from content_studio.agents import editor, fact_checker, outliner, researcher, seo, writer
 from content_studio.backend import Backend
 from content_studio.config import Settings
+from content_studio.diagnostics import describe_failure
 from content_studio.export import render_markdown, save_artifacts
 from content_studio.schemas import ApprovalDecision
 from content_studio.state import PipelineState
@@ -55,11 +56,7 @@ def build_graph(backend: Backend, settings: Settings, checkpointer):
                     "events": [*state.events, f"{name}: {status}"],
                 }
             except Exception as exc:
-                # Avoid putting API payloads, headers, or secrets in UI/checkpoint diagnostics.
-                error = (
-                    f"{name} failed ({type(exc).__name__}). Check configuration, quota, "
-                    "network access, source availability, and model output limits."
-                )
+                error = describe_failure(name, exc)
                 return {
                     "errors": [*state.errors, error],
                     "current_stage": name,
